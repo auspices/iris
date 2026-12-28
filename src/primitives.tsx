@@ -18,16 +18,26 @@ import {
 import { classes, type Size } from "./internal.js";
 import { Icon } from "./content.js";
 
+/** Add a spoken label to one decorative icon when no visible text names it. */
 export const AccessibleIcon = Accessible.Root;
+/** Keep a label available to assistive technology while hiding it visually. */
 export const VisuallyHidden = Hidden.Root;
+/** Set the reading direction for descendant Radix controls. Set the DOM dir attribute for text and layout too. */
 export const DirectionProvider: typeof Direction.Provider = Direction.Provider;
+/** Render children into the document body or a supplied container. Local CSS variables follow the target's DOM ancestry. */
 export const Portal = PortalPrimitive.Root;
+/** Merge props onto a single child element. The child must forward the supplied props and ref. */
 export const Slot = SlotPrimitive.Root;
+/** Customize how nested layers handle inert elements, for example an external drag handle. */
 export const DismissableLayerProvider = unstable_DismissableLayer.Provider;
+/** Position PopoverContent against a different element while retaining the original trigger. */
 export const PopoverAnchor = P.Anchor;
+/** Group related commands inside MenuContent. Use aria-labelledby to reference a MenuLabel. */
 export const MenuGroup = Menu.Group;
+/** Coordinate mutually exclusive MenuRadioItem values with value and onValueChange. */
 export const MenuRadioGroup = Menu.RadioGroup;
 
+/** Display a non-interactive heading for adjacent menu items. */
 export function MenuLabel({
   className,
   ...props
@@ -36,6 +46,8 @@ export function MenuLabel({
     <Menu.Label {...props} className={classes("iris-menu-label", className)} />
   );
 }
+
+/** Divide command groups visually inside a Menu. */
 export function MenuSeparator({
   className,
   ...props
@@ -47,6 +59,8 @@ export function MenuSeparator({
     />
   );
 }
+
+/** Select a string value in MenuRadioGroup. Iris displays the current selection. */
 export function MenuRadioItem({
   className,
   children,
@@ -62,13 +76,20 @@ export function MenuRadioItem({
   );
 }
 
+/** Coordinate a supplementary preview for a link. Keep essential information available outside the card. */
 export const HoverCard = Hover.Root;
+/** Provide the link that opens a HoverCard preview on hover or focus. */
 export const HoverCardTrigger = Hover.Trigger;
+
+/** Portal a compact preview near its HoverCardTrigger. */
 export function HoverCardContent({
   className,
   size = "small",
   ...props
-}: ComponentProps<typeof Hover.Content> & { size?: Size }) {
+}: ComponentProps<typeof Hover.Content> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <Hover.Portal>
       <Hover.Content
@@ -82,12 +103,14 @@ export function HoverCardContent({
   );
 }
 
+/** Scroll within a shared outline. Constrain the scrolling dimension and use one Joined or Table child for flush edges. */
 export function ScrollArea({
   className,
   children,
   axis = "vertical",
   ...props
 }: Omit<ComponentProps<typeof Scroll.Root>, "asChild"> & {
+  /** Which scrollbars to enable. Defaults to vertical. */
   axis?: "horizontal" | "vertical" | "both";
 }) {
   return (
@@ -121,11 +144,15 @@ export function ScrollArea({
   );
 }
 
+/** Group related actions with arrow-key navigation. Give the toolbar an accessible name. */
 export function Toolbar({
   className,
   size,
   ...props
-}: ComponentProps<typeof T.Root> & { size?: Size }) {
+}: ComponentProps<typeof T.Root> & {
+  /** Override the inherited control size. */
+  size?: Size;
+}) {
   return (
     <T.Root
       {...props}
@@ -134,6 +161,8 @@ export function Toolbar({
     />
   );
 }
+
+/** Invoke a command in a Toolbar while participating in its keyboard navigation. */
 export function ToolbarButton({
   className,
   ...props
@@ -145,6 +174,8 @@ export function ToolbarButton({
     />
   );
 }
+
+/** Navigate to an href from the Toolbar with the same keyboard behavior as neighboring actions. */
 export function ToolbarLink({
   className,
   ...props
@@ -156,6 +187,8 @@ export function ToolbarLink({
     />
   );
 }
+
+/** Organize single or multiple pressed choices inside Toolbar. */
 export function ToolbarToggleGroup({
   className,
   ...props
@@ -164,6 +197,8 @@ export function ToolbarToggleGroup({
     <T.ToggleGroup {...props} className={classes("iris-joined", className)} />
   );
 }
+
+/** Represent one string value in ToolbarToggleGroup. */
 export function ToolbarToggleItem({
   className,
   ...props
@@ -176,11 +211,15 @@ export function ToolbarToggleItem({
   );
 }
 
+/** Render a standalone vertical panel of actions with arrow-key navigation. Use Menu for a popup. */
 export function ActionList({
   className,
   size = "small",
   ...props
-}: ComponentProps<typeof T.Root> & { size?: Size }) {
+}: ComponentProps<typeof T.Root> & {
+  /** Control scale. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <T.Root
       orientation="vertical"
@@ -190,6 +229,8 @@ export function ActionList({
     />
   );
 }
+
+/** Invoke a button action inside ActionList with onClick. */
 export function ActionItem({
   className,
   ...props
@@ -202,11 +243,15 @@ export function ActionItem({
   );
 }
 
+/** Join persistent top-level menu triggers with horizontal keyboard navigation. */
 export function MenuBar({
   className,
   size = "small",
   ...props
-}: ComponentProps<typeof M.Root> & { size?: Size }) {
+}: ComponentProps<typeof M.Root> & {
+  /** Control scale. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <M.Root
       {...props}
@@ -215,7 +260,10 @@ export function MenuBar({
     />
   );
 }
+/** Pair one MenuBarTrigger with its MenuBarContent inside a MenuBar. */
 export const MenuBarMenu = M.Menu;
+
+/** Open one menu in a MenuBar. Supply its visible title. */
 export function MenuBarTrigger({
   className,
   ...props
@@ -227,11 +275,16 @@ export function MenuBarTrigger({
     />
   );
 }
+
+/** Portal the commands for one MenuBarMenu below its trigger. */
 export function MenuBarContent({
   size = "small",
   className,
   ...props
-}: ComponentProps<typeof M.Content> & { size?: Size }) {
+}: ComponentProps<typeof M.Content> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <M.Portal>
       <M.Content
@@ -245,6 +298,8 @@ export function MenuBarContent({
     </M.Portal>
   );
 }
+
+/** Invoke a MenuBar command with onSelect. */
 export function MenuBarItem({
   className,
   ...props
@@ -252,7 +307,10 @@ export function MenuBarItem({
   return <M.Item {...props} className={classes("iris-item", className)} />;
 }
 
+/** Coordinate persistent site navigation links and optional expandable link groups. */
 export const NavigationMenu = Nav.Root;
+
+/** Arrange NavigationItem children inside NavigationMenu. */
 export function NavigationList({
   className,
   ...props
@@ -264,6 +322,8 @@ export function NavigationList({
     />
   );
 }
+
+/** Wrap one direct link or a trigger and content pair in NavigationList. */
 export function NavigationItem({
   className,
   ...props
@@ -272,6 +332,8 @@ export function NavigationItem({
     <Nav.Item {...props} className={classes("iris-nav-item", className)} />
   );
 }
+
+/** Expand a group of destination links in a NavigationItem. */
 export function NavigationTrigger({
   className,
   ...props
@@ -283,6 +345,8 @@ export function NavigationTrigger({
     />
   );
 }
+
+/** Navigate to an href within NavigationMenu. Use active for the current destination. */
 export function NavigationLink({
   className,
   ...props
@@ -291,11 +355,16 @@ export function NavigationLink({
     <Nav.Link {...props} className={classes("iris-nav-link", className)} />
   );
 }
+
+/** Contain a group of links opened by the NavigationTrigger in the same item. */
 export function NavigationContent({
   className,
   size = "small",
   ...props
-}: ComponentProps<typeof Nav.Content> & { size?: Size }) {
+}: ComponentProps<typeof Nav.Content> & {
+  /** Size of the navigation panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <Nav.Content
       {...props}

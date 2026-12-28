@@ -2,15 +2,23 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { classes, type Size } from "./internal.js";
 
 type Container = ComponentProps<"div">;
-type Sized = { size?: Size };
+type Sized = {
+  /** Override the inherited control size. */
+  size?: Size;
+};
 type Direction = "horizontal" | "vertical";
 
 export type StackProps = Container &
   Sized & {
+    /** Stack vertically by default or set horizontal for a row. */
     direction?: Direction;
+    /** Space between children. Defaults to medium (1rem). */
     gap?: "none" | "small" | "medium" | "large";
+    /** Allow children to continue onto another line. */
     wrap?: boolean;
   };
+
+/** Arrange children with a gap. Use Joined when adjacent controls should share an outline. */
 export function Stack({
   direction = "vertical",
   gap = "medium",
@@ -32,8 +40,9 @@ export function Stack({
 }
 
 type Placement = {
-  /** Columns occupied in a parent Joined grid. */
+  /** Columns occupied in a parent Joined grid. Use full to span the entire row. */
   span?: number | "full";
+  /** Number of parent Joined grid rows to occupy. */
   rowSpan?: number;
 };
 
@@ -53,11 +62,15 @@ function placement({
 export type JoinedProps = Container &
   Sized &
   Placement & {
+    /** Use responsive for a column below 48em and a row or grid above it. Defaults to horizontal. */
     direction?: Direction | "responsive";
+    /** Give each child the same share of the available row or column. */
     equal?: boolean;
     /** Equal column count or CSS grid template. Use responsive to stack below 48em. */
     columns?: number | string;
   };
+
+/** Share one border between adjacent controls. Rows run horizontally unless you set direction. Set columns for a grid. */
 export function Joined({
   direction = "horizontal",
   equal,
@@ -91,13 +104,18 @@ export function Joined({
   );
 }
 
+/** Lay out as many equal columns as fit the minimum width. Use Joined with columns for shared outlines. */
 export function Grid({
   minWidth = "16rem",
   size,
   style,
   className,
   ...props
-}: Container & Sized & { minWidth?: string }) {
+}: Container &
+  Sized & {
+    /** Minimum CSS track width, capped at the container width. Defaults to 16rem. */
+    minWidth?: string;
+  }) {
   return (
     <div
       {...props}
@@ -112,6 +130,7 @@ export function Grid({
   );
 }
 
+/** Give text or custom content the same outline and padding as a control. Can span tracks in a Joined grid. */
 export function Cell({
   size,
   className,
@@ -131,6 +150,8 @@ export function Cell({
 }
 
 export type ButtonProps = ComponentProps<"button"> & Sized;
+
+/** Perform an action. Set type="submit" to submit a form or use ButtonLink for navigation. */
 export function Button({
   type = "button",
   size,
@@ -147,6 +168,7 @@ export function Button({
   );
 }
 
+/** Navigate with a native anchor styled like a Button. Provide href for keyboard access. */
 export function ButtonLink({
   size,
   className,
@@ -162,6 +184,8 @@ export function ButtonLink({
 }
 
 export type InputProps = Omit<ComponentProps<"input">, "size"> & Sized;
+
+/** Render a native input with an Iris outline. Pair its id with Label or use TextField for a labeled row. */
 export function Input({ size, className, ...props }: InputProps) {
   return (
     <input
@@ -172,6 +196,7 @@ export function Input({ size, className, ...props }: InputProps) {
   );
 }
 
+/** Render a multiline native control. Use rows for initial height and associate a Label by id. */
 export function TextArea({
   size,
   className,
@@ -186,6 +211,7 @@ export function TextArea({
   );
 }
 
+/** Connect an outlined caption to a control via htmlFor. Place them together in Joined. */
 export function Label({
   size,
   className,
@@ -201,11 +227,17 @@ export function Label({
 }
 
 export type TextFieldProps = InputProps & {
+  /** Visible caption associated with the input id. */
   label: ReactNode;
+  /** Hint included in the accessible description. */
   description?: ReactNode;
+  /** Mark the field invalid and announce this message below the row. */
   error?: ReactNode;
+  /** Place the label beside the input (horizontal) or above it (vertical). */
   direction?: Direction;
 };
+
+/** Join a label and input, generate a matching id and associate hints and errors with the input. */
 export function TextField({
   id,
   label,
@@ -250,12 +282,18 @@ export function TextField({
   );
 }
 
+/** Draw a horizontal or vertical rule. Use decorative when the division has no semantic meaning. */
 export function Separator({
   className,
   orientation = "horizontal",
   decorative,
   ...props
-}: ComponentProps<"hr"> & { orientation?: Direction; decorative?: boolean }) {
+}: ComponentProps<"hr"> & {
+  /** Direction of the line. Defaults to horizontal. */
+  orientation?: Direction;
+  /** Remove the separator role when the rule is purely visual. */
+  decorative?: boolean;
+}) {
   return (
     <hr
       role={decorative ? "none" : undefined}
@@ -267,10 +305,12 @@ export function Separator({
   );
 }
 
+/** Show one line with an ellipsis when its parent constrains the width. The full text stays in the DOM. */
 export function Truncate({ className, ...props }: ComponentProps<"span">) {
   return <span {...props} className={classes("iris-truncate", className)} />;
 }
 
+/** Announce an inline status. Set role="alert" for an urgent error or use useToast for temporary messages. */
 export function Notice({ size, className, ...props }: Container & Sized) {
   return (
     <div
@@ -282,6 +322,7 @@ export function Notice({ size, className, ...props }: Container & Sized) {
   );
 }
 
+/** Show a filename and whole percentage over a full-width track. The host performs the upload. */
 export function UploadProgress({
   label,
   value,
@@ -289,7 +330,12 @@ export function UploadProgress({
   className,
   ...props
 }: Omit<ComponentProps<"div">, "children"> &
-  Sized & { label: string; value: number }) {
+  Sized & {
+    /** Visible filename and accessible name of the progress bar. */
+    label: string;
+    /** Percentage complete, clamped to 0–100. */
+    value: number;
+  }) {
   const percent = Math.max(0, Math.min(100, value));
   return (
     <div
@@ -306,6 +352,7 @@ export function UploadProgress({
   );
 }
 
+/** Render a native progress bar. Supply an accessible name and omit value for indeterminate progress. */
 export function Progress({
   size,
   className,
@@ -322,6 +369,7 @@ export function Progress({
   );
 }
 
+/** Show a twelve-spoke status indicator labeled Loading. It stays still when motion is reduced. */
 export function Spinner({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
@@ -352,6 +400,7 @@ export function Spinner({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
+/** Reserve space while content loads. Hidden from assistive technology, so announce loading separately. */
 export function Skeleton({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
@@ -362,6 +411,7 @@ export function Skeleton({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
+/** Style a semantic table. Supply native thead, tbody, th and td elements and set aria-sort on sortable headers. */
 export function Table({
   size,
   className,
@@ -376,6 +426,7 @@ export function Table({
   );
 }
 
+/** Make a whole th or td activate a button by placing it as the only child. Keep aria-sort on the th. */
 export function TableButton({
   className,
   type = "button",
@@ -390,6 +441,7 @@ export function TableButton({
   );
 }
 
+/** Make a whole th or td navigable. Supply href and place this anchor as the cell's only child. */
 export function TableLink({ className, ...props }: ComponentProps<"a">) {
   return (
     <a
@@ -399,6 +451,7 @@ export function TableLink({ className, ...props }: ComponentProps<"a">) {
   );
 }
 
+/** Render a two-column description list. Supply alternating dt and dd children. */
 export function DefinitionList({
   size,
   className,

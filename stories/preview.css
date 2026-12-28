@@ -65,8 +65,7 @@ body.sb-show-main {
   flex-wrap: wrap;
   gap: 1rem 1.5rem;
 }
-.choices label,
-.check {
+.choices label {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -90,9 +89,6 @@ body.sb-show-main {
 }
 .spread {
   justify-content: space-between;
-}
-.tools .iris-cell {
-  padding-inline: 1rem;
 }
 @media (max-width: 56rem) {
   .specimens,

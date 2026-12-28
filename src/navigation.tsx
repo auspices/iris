@@ -6,8 +6,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./content.js";
 import { classes, type Size } from "./internal.js";
 
+/** Coordinate TabList and TabPanel children by matching string values. */
 export const Tabs = T.Root;
 
+/** Join the triggers inside Tabs. Provide an accessible name for the list. */
 export function TabList({
   className,
   ...props
@@ -19,11 +21,16 @@ export function TabList({
     />
   );
 }
+
+/** Activate the TabPanel with the same value. Place this trigger in TabList. */
 export function Tab({
   className,
   size,
   ...props
-}: ComponentProps<typeof T.Trigger> & { size?: Size }) {
+}: ComponentProps<typeof T.Trigger> & {
+  /** Override the inherited control size. */
+  size?: Size;
+}) {
   return (
     <T.Trigger
       {...props}
@@ -32,6 +39,8 @@ export function Tab({
     />
   );
 }
+
+/** Display the content for one Tab value, below its TabList inside Tabs. */
 export function TabPanel({
   className,
   ...props
@@ -39,12 +48,19 @@ export function TabPanel({
   return <T.Content {...props} className={classes("iris-panel", className)} />;
 }
 
+/** Toggle one independent section with DisclosureTrigger and DisclosureContent. */
 export const Disclosure = Collapsible.Root;
+/** Toggle the surrounding Disclosure. Use asChild with a Button to keep one focus target. */
 export const DisclosureTrigger = Collapsible.Trigger;
+/** Show the expandable region of a Disclosure. Add a Cell for an outlined body. */
 export const DisclosureContent = Collapsible.Content;
 
+/** Coordinate expandable sections. Use type="single" with collapsible for zero or one open item, or type="multiple". */
 export const Accordion = A.Root;
+/** Give one Accordion section a stable value and pair its trigger with its content. */
 export const AccordionItem = A.Item;
+
+/** Toggle the containing AccordionItem. Iris supplies the heading, button and disclosure glyph. */
 export function AccordionTrigger({
   className,
   children,
@@ -62,6 +78,8 @@ export function AccordionTrigger({
     </A.Header>
   );
 }
+
+/** Show the outlined body of the containing AccordionItem below its trigger. */
 export function AccordionContent({
   className,
   ...props
@@ -70,14 +88,28 @@ export function AccordionContent({
 }
 
 export type PaginationProps = Omit<ComponentProps<"nav">, "children"> & {
+  /** Current one-based page number. */
   page: number;
+  /** Total number of pages. No navigation renders below two pages. */
   pageCount: number;
+  /** Override the inherited control size. */
   size?: Size;
 } & (
-    | { onPageChange: (page: number) => void; getPageHref?: never }
-    | { getPageHref: (page: number) => string; onPageChange?: never }
+    | {
+        /** Render buttons that call this function with the next page number. */
+        onPageChange: (page: number) => void;
+        /** Choose either buttons or links. */
+        getPageHref?: never;
+      }
+    | {
+        /** Render links using the URL returned for each page. */
+        getPageHref: (page: number) => string;
+        /** Choose either buttons or links. */
+        onPageChange?: never;
+      }
   );
 
+/** Display neighboring pages and previous and next actions. Choose one navigation callback. Hidden for a single page. */
 export function Pagination({
   page,
   pageCount,

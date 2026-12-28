@@ -22,11 +22,18 @@ import {
 import { type SelectOption } from "./controls.js";
 import { classes, type Size } from "./internal.js";
 
+/** Validate named FormField children. Use FormSubmit and prevent the submit event when handling it in the client. */
 export const Form = F.Root;
+/** Group one named control with its FormLabel and validation messages. Use Joined to arrange the visible row. */
 export const FormField = F.Field;
+/** Bind a field's name, id and validity to an input. Use asChild with one Iris Input. */
 export const FormControl = F.Control;
+/** Submit the surrounding Form. Use asChild to compose with an Iris Button. */
 export const FormSubmit = F.Submit;
+/** Render a function of the current field validity. Handle undefined before the first validation. */
 export const FormValidityState = F.ValidityState;
+
+/** Associate an outlined label with the FormControl in the same FormField. */
 export function FormLabel({
   className,
   ...props
@@ -38,6 +45,8 @@ export function FormLabel({
     />
   );
 }
+
+/** Show a joined message below a field when match applies, such as valueMissing or typeMismatch. */
 export function FormMessage({
   className,
   ...props
@@ -47,6 +56,7 @@ export function FormMessage({
   );
 }
 
+/** Keep focus when clearing text. Use onValueChange for typing and clearing, since onChange receives native input events. */
 export function ClearableInput({
   ref,
   value,
@@ -56,9 +66,13 @@ export function ClearableInput({
   size,
   ...props
 }: Omit<InputProps, "value" | "defaultValue" | "type"> & {
+  /** Controlled text. Supply onValueChange to reflect edits. */
   value?: string;
+  /** Initial uncontrolled text. Defaults to an empty string. */
   defaultValue?: string;
+  /** Receives the new string including an empty string on clear. */
   onValueChange?: (value: string) => void;
+  /** Called after activation of the clear control. */
   onClear?: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -97,11 +111,15 @@ export function ClearableInput({
   );
 }
 
+/** Join a password input and a visibility toggle. Provide an accessible name for the input. */
 export function PasswordInput({
   size,
   className,
   ...props
-}: Omit<ComponentProps<typeof Password.Input>, "size"> & { size?: Size }) {
+}: Omit<ComponentProps<typeof Password.Input>, "size"> & {
+  /** Override the inherited control size. */
+  size?: Size;
+}) {
   return (
     <Password.Root>
       <Joined size={size}>
@@ -117,13 +135,16 @@ export function PasswordInput({
   );
 }
 
+/** Render one input per verification character. Supply name to include the combined value in a form. */
 export function CodeInput({
   length = 6,
   size,
   className,
   ...props
 }: Omit<ComponentProps<typeof OTP.Root>, "children" | "asChild"> & {
+  /** Number of character cells. Defaults to six. */
   length?: number;
+  /** Override the inherited control size. */
   size?: Size;
 }) {
   return (
@@ -144,6 +165,7 @@ export function CodeInput({
   );
 }
 
+/** Choose several strings from a checkbox menu. Supplying name submits one entry per selected value. */
 export function MultiSelect({
   options,
   label,
@@ -154,13 +176,21 @@ export function MultiSelect({
   size,
   disabled,
 }: {
+  /** Choices keyed by unique string values. */
   options: readonly SelectOption[];
+  /** Names the menu trigger and identifies the selected values. */
   label: string;
+  /** Controlled selection of option values. */
   value?: string[];
+  /** Initial uncontrolled selection. Defaults to no selections. */
   defaultValue?: string[];
+  /** Receives the complete selection after each toggle. */
   onValueChange?: (value: string[]) => void;
+  /** Form field name repeated once per selected value. Read it with FormData.getAll. */
   name?: string;
+  /** Size of the trigger and its portaled menu. The menu defaults to small. */
   size?: Size;
+  /** Disable both the trigger and submitted values. */
   disabled?: boolean;
 }) {
   const [selection, setSelection] = useState(defaultValue);
@@ -206,14 +236,26 @@ export function MultiSelect({
   );
 }
 
-export type KeyValuePair = { id: string; key: string; value: string };
+export type KeyValuePair = {
+  /** Stable identifier independent of the editable key. */
+  id: string;
+  /** Unique field name. Clearing it removes this row. */
+  key: string;
+  /** Editable text for this key. */
+  value: string;
+};
+
+/** Join two independent inputs for a metadata key and its value. Use KeyValueEditor to manage a collection. */
 export function KeyValueRow({
   keyInput,
   valueInput,
   size,
 }: {
+  /** Props for the left-hand key input. */
   keyInput: InputProps;
+  /** Props for the right-hand value input. */
   valueInput: InputProps;
+  /** Override the inherited control size. */
   size?: Size;
 }) {
   return (
@@ -224,6 +266,7 @@ export function KeyValueRow({
   );
 }
 
+/** Edit rows by stable id. Tab or Enter from a new key to add it. Empty keys remove rows and duplicate keys block submission. */
 export function KeyValueEditor({
   value,
   defaultValue = [],
@@ -231,10 +274,15 @@ export function KeyValueEditor({
   size,
   name,
 }: {
+  /** Controlled rows. Preserve each id across edits. */
   value?: readonly KeyValuePair[];
+  /** Initial uncontrolled rows. The empty entry row is added automatically. */
   defaultValue?: readonly KeyValuePair[];
+  /** Receives all rows, including edits still awaiting validation. */
   onValueChange?: (rows: KeyValuePair[]) => void;
+  /** Override the inherited control size. */
   size?: Size;
+  /** Form prefix for indexed key and value fields, such as metadata[0][key]. */
   name?: string;
 }) {
   const [draft, setDraft] = useState(defaultValue);

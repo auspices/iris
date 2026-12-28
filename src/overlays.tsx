@@ -13,9 +13,14 @@ import {
 import { classes, type Size } from "./internal.js";
 import { Icon } from "./content.js";
 
+/** Control a modal with open and onOpenChange or let DialogTrigger manage it. Include a named DialogContent. */
 export const Dialog = D.Root;
+/** Open a Dialog and receive focus on close. Use asChild around one Button. */
 export const DialogTrigger = D.Trigger;
+/** Close the surrounding Dialog. Use asChild around a single cancel or close button. */
 export const DialogClose = D.Close;
+
+/** Give the Dialog an accessible name in its first outlined row. */
 export function DialogTitle({
   className,
   ...props
@@ -27,6 +32,8 @@ export function DialogTitle({
     />
   );
 }
+
+/** Associate supporting text with a Dialog in an outlined row. */
 export function DialogDescription({
   className,
   ...props
@@ -38,11 +45,16 @@ export function DialogDescription({
     />
   );
 }
+
+/** Portal the modal and join its children vertically. Include a DialogTitle and group adjacent actions with Joined. */
 export function DialogContent({
   size,
   className,
   ...props
-}: ComponentProps<typeof D.Content> & { size?: Size }) {
+}: ComponentProps<typeof D.Content> & {
+  /** Override the inherited control size. */
+  size?: Size;
+}) {
   return (
     <D.Portal>
       <D.Overlay className="iris-overlay" />
@@ -57,13 +69,21 @@ export function DialogContent({
 }
 
 export type ConfirmDialogProps = ComponentProps<typeof Alert.Root> & {
+  /** One element that forwards trigger props and a ref. */
   trigger: ReactElement;
+  /** Accessible title of the confirmation dialog. */
   title: ReactNode;
+  /** Explain the consequence of confirming. */
   description: ReactNode;
+  /** Visible action text, for example Delete. */
   confirmLabel: ReactNode;
+  /** Text for the escape action. Defaults to Cancel. */
   cancelLabel?: ReactNode;
+  /** Runs only for confirmation. Prevent the event to keep the dialog open. */
   onConfirm: ComponentProps<typeof Alert.Action>["onClick"];
 };
+
+/** Ask for confirmation before a consequential action. Includes an alert dialog, cancel control and focus restoration. */
 export function ConfirmDialog({
   trigger,
   title,
@@ -100,13 +120,20 @@ export function ConfirmDialog({
   );
 }
 
+/** Coordinate a button-triggered menu of commands. Pair MenuTrigger with MenuContent. */
 export const Menu = MenuPrimitive.Root;
+/** Open MenuContent. Use asChild around an existing Button or IconButton. */
 export const MenuTrigger = MenuPrimitive.Trigger;
+
+/** Portal a compact menu aligned to its trigger. Place MenuItem and related parts inside. */
 export function MenuContent({
   size = "small",
   className,
   ...props
-}: ComponentProps<typeof MenuPrimitive.Content> & { size?: Size }) {
+}: ComponentProps<typeof MenuPrimitive.Content> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
@@ -120,6 +147,8 @@ export function MenuContent({
     </MenuPrimitive.Portal>
   );
 }
+
+/** Run a command with onSelect for pointer and keyboard input. Prevent the select event to keep the menu open. */
 export function MenuItem({
   className,
   ...props
@@ -131,6 +160,8 @@ export function MenuItem({
     />
   );
 }
+
+/** Toggle an independent menu option with checked and onCheckedChange. Supports indeterminate state. */
 export function MenuCheckboxItem({
   className,
   children,
@@ -148,7 +179,10 @@ export function MenuCheckboxItem({
     </MenuPrimitive.CheckboxItem>
   );
 }
+/** Nest another level of commands inside MenuContent with SubmenuTrigger and SubmenuContent. */
 export const Submenu = MenuPrimitive.Sub;
+
+/** Open the nested commands. Iris includes the directional indicator. */
 export function SubmenuTrigger({
   className,
   children,
@@ -164,11 +198,16 @@ export function SubmenuTrigger({
     </MenuPrimitive.SubTrigger>
   );
 }
+
+/** Portal nested menu items beside their SubmenuTrigger. */
 export function SubmenuContent({
   size = "small",
   className,
   ...props
-}: ComponentProps<typeof MenuPrimitive.SubContent> & { size?: Size }) {
+}: ComponentProps<typeof MenuPrimitive.SubContent> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.SubContent
@@ -182,13 +221,20 @@ export function SubmenuContent({
   );
 }
 
+/** Coordinate commands opened on the target by context click or keyboard invocation. */
 export const ContextMenu = Context.Root;
+/** Define the context menu target. Use asChild on a focusable element for keyboard access. */
 export const ContextMenuTrigger = Context.Trigger;
+
+/** Portal the commands for a ContextMenu at the invocation point. */
 export function ContextMenuContent({
   size = "small",
   className,
   ...props
-}: ComponentProps<typeof Context.Content> & { size?: Size }) {
+}: ComponentProps<typeof Context.Content> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <Context.Portal>
       <Context.Content
@@ -200,6 +246,8 @@ export function ContextMenuContent({
     </Context.Portal>
   );
 }
+
+/** Run a context command with onSelect. Use disabled for unavailable commands. */
 export function ContextMenuItem({
   className,
   ...props
@@ -209,14 +257,22 @@ export function ContextMenuItem({
   );
 }
 
+/** Coordinate a non-modal interactive panel with PopoverTrigger and PopoverContent. */
 export const Popover = P.Root;
+/** Toggle a Popover. Use asChild to reuse an existing control and preserve focus behavior. */
 export const PopoverTrigger = P.Trigger;
+/** Dismiss a Popover from inside its content. Use asChild with an existing action. */
 export const PopoverClose = P.Close;
+
+/** Portal an interactive panel aligned to the trigger or PopoverAnchor. Provide an accessible name. */
 export function PopoverContent({
   size = "small",
   className,
   ...props
-}: ComponentProps<typeof P.Content> & { size?: Size }) {
+}: ComponentProps<typeof P.Content> & {
+  /** Size of the portaled panel. Defaults to small. */
+  size?: Size;
+}) {
   return (
     <P.Portal>
       <P.Content
@@ -231,14 +287,18 @@ export function PopoverContent({
   );
 }
 
+/** Describe one focusable child on hover or focus. Use Popover for interactive content. */
 export function Tooltip({
   children,
   content,
   side = "top",
   ...props
 }: Omit<ComponentProps<typeof Tip.Root>, "children"> & {
+  /** One focusable element that accepts trigger props and a ref. */
   children: ReactElement;
+  /** Short, non-interactive description. */
   content: ReactNode;
+  /** Preferred side before collision handling. Defaults to top. */
   side?: ComponentProps<typeof Tip.Content>["side"];
 }) {
   return (
@@ -260,17 +320,26 @@ export function Tooltip({
   );
 }
 
+/** Configure low-level Toast components and their viewport. Use Toaster for the managed queue. */
 export const ToastProvider = Notification.Provider;
+/** Supply the short summary announced for a low-level Toast. */
 export const ToastTitle = Notification.Title;
+/** Add supporting detail to a Toast after its title. */
 export const ToastDescription = Notification.Description;
+/** Dismiss the containing Toast. Give an icon-only control an accessible name. */
 export const ToastClose = Notification.Close;
+/** Offer a time-limited action in a Toast. Supply altText describing how to perform it later. */
 export const ToastAction = Notification.Action;
 
+/** Display one notification inside ToastProvider. Include a ToastViewport or use Toaster to manage the queue. */
 export function Toast({
   size = "xsmall",
   className,
   ...props
-}: ComponentProps<typeof Notification.Root> & { size?: Size }) {
+}: ComponentProps<typeof Notification.Root> & {
+  /** Notification scale. Defaults to xsmall. */
+  size?: Size;
+}) {
   return (
     <Notification.Root
       data-iris-size={size}
@@ -279,6 +348,8 @@ export function Toast({
     />
   );
 }
+
+/** Position low-level toasts and provide the keyboard destination. The default hotkey is F8. */
 export function ToastViewport({
   className,
   ...props

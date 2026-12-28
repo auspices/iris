@@ -3,6 +3,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   addons: ["@storybook/addon-docs"],
+  staticDirs: ["../dist/agents"],
   stories: ["../stories/**/*.stories.tsx"],
   // Order groups here and keep related stories in their source order.
   // Explicit IDs in moved files preserve existing story URLs.

@@ -53,6 +53,12 @@ export function Fields() {
 }
 
 export function Choices() {
+  const choiceStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    cursor: "pointer",
+  };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setResult(
@@ -63,10 +69,9 @@ export function Choices() {
   return (
     <form onSubmit={submit}>
       <Stack>
-        <Joined>
+        <Joined columns="max-content minmax(0, 1fr)">
           <Label htmlFor="format">Format</Label>
           <Select
-            className="grow"
             name="format"
             id="format"
             required
@@ -74,25 +79,30 @@ export function Choices() {
             placeholder="Choose…"
           />
         </Joined>
-        <label className="check">
+        <label style={choiceStyle}>
           <Checkbox name="grid" />
           Grid
         </label>
-        <label className="check">
+        <label style={choiceStyle}>
           <Switch name="invert" />
           Invert
         </label>
         <RadioGroup
-          className="choices"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "1rem 1.5rem",
+          }}
           aria-label="Size"
           name="size"
           defaultValue="a4"
         >
-          <label>
+          <label style={choiceStyle}>
             <RadioButton value="a4" />
             A4
           </label>
-          <label>
+          <label style={choiceStyle}>
             <RadioButton value="a5" />
             A5
           </label>

@@ -46,7 +46,7 @@ export function Actions() {
   const [result, setResult] = useState("");
   return (
     <Stack gap="small">
-      <Joined className="tools" equal>
+      <Joined equal>
         <Menu>
           <MenuTrigger asChild>
             <Button>Menu</Button>

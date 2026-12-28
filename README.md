@@ -2,11 +2,11 @@
 
 Iris is a React 19 design system for building flat, outlined interfaces. Use `Joined` to share a single border between controls, rows and grids. Use `Stack` when you want space between them.
 
-[Migration from Eos](MIGRATION.md) · [Component reference](COMPONENTS.md) · [Next.js](#nextjs-and-react-server-components) · [Storybook](#explore-storybook)
+[Migration from Eos](MIGRATION.md) · [Component reference](COMPONENTS.md) · [Next.js](#nextjs-and-react-server-components) · [Storybook](https://auspices-iris.netlify.app/) · [Agent guide](#coding-agents)
 
 ## Install
 
-Use React and React DOM 19. Once the first release is available on npm, install the package with the command below. For an unreleased checkout, use the [local tarball](#explore-storybook).
+Install Iris in a project using React and React DOM 19. To try an unreleased checkout, use the [local tarball](#explore-storybook).
 
 ```sh
 npm install @auspices/iris
@@ -29,6 +29,35 @@ export function Search() {
   )
 }
 ```
+
+## Coding agents
+
+The [Iris skill](skills/iris/SKILL.md) covers layout decisions, accessibility, theme tokens and React Server Components. To use it in a consuming project, copy the skill from a package build that includes it. For example, in a project that discovers skills under `.agents/skills`, run
+
+```sh
+mkdir -p .agents/skills/iris
+cp node_modules/@auspices/iris/skills/iris/SKILL.md .agents/skills/iris/
+```
+
+You can also point a project instruction directly at `node_modules/@auspices/iris/skills/iris/SKILL.md`. Refresh a copied skill when upgrading Iris.
+
+For exact API details, query the installed version from the app directory. These commands read local JSON without starting Storybook.
+
+```sh
+node -p "JSON.stringify(require('@auspices/iris/components.json').components.TableButton, null, 2)"
+node -p "require('@auspices/iris/patterns.json').patterns['feedback--toast-queue'].example"
+node -p "require('@auspices/iris/tokens.json').tokens['--iris-focus']"
+```
+
+The same reference ships in `dist/agents/` and is served at the Storybook root. The hosted build follows `main`, which can be ahead of the installed package.
+
+| File | Contents |
+| --- | --- |
+| [llms.txt](https://auspices-iris.netlify.app/llms.txt) | Index with a [focused page for each export](https://auspices-iris.netlify.app/reference/Joined.md) |
+| [llms-full.txt](https://auspices-iris.netlify.app/llms-full.txt) | Skill, types, tokens, component reference and pattern examples |
+| [components.json](https://auspices-iris.netlify.app/components.json) | Exports by name with JSDoc, props, exclusive variants, defaults, client boundaries and TSX |
+| [patterns.json](https://auspices-iris.netlify.app/patterns.json) | Existing Patterns stories by ID with component lists and complete TSX. The icons example uses the optional Phosphor package. |
+| [tokens.json](https://auspices-iris.netlify.app/tokens.json) | CSS variables by name with usage, selector, media query, value and fallback where applicable |
 
 ## Next.js and React Server Components
 
@@ -94,15 +123,15 @@ Values above assume a 16px root. Sizes use rem and respect the host page. Leave 
 
 ### Theme tokens
 
-The **Foundations → Theme** stories explain the Iris CSS variables. Compare [light and dark colors](http://localhost:6007/?path=/story/theme--colors), try [tag colors](http://localhost:6007/?path=/story/theme--tag-colors), change [type and spacing](http://localhost:6007/?path=/story/theme--type-and-spacing), and inspect [control sizes](http://localhost:6007/?path=/story/theme--control-sizes). Try local overrides for [field widths](http://localhost:6007/?path=/story/theme--field-widths), then set [overlay layers](http://localhost:6007/?path=/story/theme--overlay-layers) on the document to include portals.
+The **Foundations → Theme** stories explain the Iris CSS variables. Compare [light and dark colors](https://auspices-iris.netlify.app/?path=/story/theme--colors), try [tag colors](https://auspices-iris.netlify.app/?path=/story/theme--tag-colors), change [type and spacing](https://auspices-iris.netlify.app/?path=/story/theme--type-and-spacing), and inspect [control sizes](https://auspices-iris.netlify.app/?path=/story/theme--control-sizes). Try local overrides for [field widths](https://auspices-iris.netlify.app/?path=/story/theme--field-widths), then set [overlay layers](https://auspices-iris.netlify.app/?path=/story/theme--overlay-layers) on the document to include portals.
 
 Use `--iris-primary` for text, `--iris-secondary` for supporting text, `--iris-tertiary` for disabled controls and `--iris-hint` for highlights. Outlines use `--iris-border`, which defaults to the primary color. Invalid fields, alerts and error toasts share `--iris-danger`.
 
-Active switches use the original Eos `--iris-accent` (#6fdd00 in light mode and #23cf00 in dark mode). Focus rings and active [file selection](http://localhost:6007/?path=/story/theme--file-selection) use `--iris-focus` (#0063d9) in both themes. Selected filenames return to `--iris-hint` when the grid loses focus.
+Active switches use the original Eos `--iris-accent` (#6fdd00 in light mode and #23cf00 in dark mode). Focus rings and active [file selection](https://auspices-iris.netlify.app/?path=/story/theme--file-selection) use `--iris-focus` (#0063d9) in both themes. Selected filenames return to `--iris-hint` when the grid loses focus.
 
 ### Tags
 
-Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for categories and metadata. The text determines a stable background color. For a link, supply the category as `label`. Use `tone="neutral"` for the former Badge use case. It follows `--iris-primary` and `--iris-hint` in either theme.
+Use [Tag](https://auspices-iris.netlify.app/?path=/story/components-content--tag) for categories and metadata. The text determines a stable background color. For a link, supply the category as `label`. Use `tone="neutral"` for the former Badge use case. It follows `--iris-primary` and `--iris-hint` in either theme.
 
 ```tsx
 <Tag>Drawing</Tag>
@@ -112,18 +141,18 @@ Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for catego
 
 ## Explore Storybook
 
-Use Node 24 and npm. Run `npm ci` and `npm start` in this directory to open [Storybook](http://localhost:6007/?path=/story/iris--overview).
+Use Node 24 and npm. Run `npm ci` and `npm start` in this directory to start [local Storybook](http://localhost:6007/?path=/story/iris--overview). The links below open the hosted catalog.
 
-- **Foundations** introduces Iris, compares [sizes](http://localhost:6007/?path=/story/iris-sizing--scale) and explains [theme tokens](http://localhost:6007/?path=/story/theme--colors).
+- **Foundations** introduces Iris, compares [sizes](https://auspices-iris.netlify.app/?path=/story/iris-sizing--scale) and explains [theme tokens](https://auspices-iris.netlify.app/?path=/story/theme--colors).
 - **Components** has a working example for each export, including the parts of compound controls.
-- **Patterns** shows how controls work together, from [joined grids](http://localhost:6007/?path=/story/layout-joined--dimensions-form) to [form validation](http://localhost:6007/?path=/story/forms-editing--validation).
-- **Examples** includes the [archive](http://localhost:6007/?path=/story/iris-sizing--archive), [inventory table](http://localhost:6007/?path=/story/examples--complex-table), [plotter](http://localhost:6007/?path=/story/iris--plotter) and [Gaea workflows](http://localhost:6007/?path=/story/examples-gaea--collections).
+- **Patterns** shows how controls work together, from [joined grids](https://auspices-iris.netlify.app/?path=/story/layout-joined--dimensions-form) to [form validation](https://auspices-iris.netlify.app/?path=/story/forms-editing--validation).
+- **Examples** includes the [archive](https://auspices-iris.netlify.app/?path=/story/iris-sizing--archive), [inventory table](https://auspices-iris.netlify.app/?path=/story/examples--complex-table), [plotter](https://auspices-iris.netlify.app/?path=/story/iris--plotter) and [Gaea workflows](https://auspices-iris.netlify.app/?path=/story/examples-gaea--collections).
 
-Run `npm pack` for a local installable tarball. Install the tarball in a consuming app with `npm install /path/to/auspices-iris-0.1.0.tgz`.
+Run `npm pack` for a local installable tarball. In the consuming app, run `npm install` with the path to the tarball printed by that command.
 
 ## Component guide
 
-Open **Components** in Storybook to find a live example for each export. Select **Code** below the preview to copy the TSX with its imports. On narrow screens open the addon panel at the top right, then select **Code**. Compound parts appear in their working parent. For example, [DialogClose](http://localhost:6007/?path=/story/components-dialogs--dialog-close) includes a trigger, title and action.
+Open **Components** in Storybook to find a live example for each export. Select **Code** below the preview to copy the TSX with its imports. On narrow screens open the addon panel at the top right, then select **Code**. Compound parts appear in their working parent. For example, [DialogClose](https://auspices-iris.netlify.app/?path=/story/components-dialogs--dialog-close) includes a trigger, title and action.
 
 See the [Eos migration guide](MIGRATION.md), [component map](COMPONENTS.md) and [story source](stories). Use `Joined` to share borders, `Stack` to space elements, and `Split` for a two-column row. Components accept native props and CSS overrides. The archive example uses `Table` and `DefinitionList` with semantic children.
 
@@ -146,13 +175,13 @@ Pass `columns={3}` for three equal columns, or use a CSS track list to mix propo
 
 Use `span={2}`, `span="full"` or `rowSpan={2}` on a `Cell` or a nested `Joined`. Other direct children can use native grid placement such as `style={{ gridColumn: "span 2" }}`. Add `direction="responsive"` to stack the children in source order below 48em. Nested groups keep their own layout.
 
-Try the [dimensions form](http://localhost:6007/?path=/story/layout-joined--dimensions-form), [photo control panel](http://localhost:6007/?path=/story/layout-joined--control-panel), [responsive edition editor](http://localhost:6007/?path=/story/layout-joined--responsive-edition) and [auto-fitting contact sheet](http://localhost:6007/?path=/story/layout-joined--contact-sheet). Each story's Code panel includes the imports.
+Try the [dimensions form](https://auspices-iris.netlify.app/?path=/story/layout-joined--dimensions-form), [photo control panel](https://auspices-iris.netlify.app/?path=/story/layout-joined--control-panel), [responsive edition editor](https://auspices-iris.netlify.app/?path=/story/layout-joined--responsive-edition) and [auto-fitting contact sheet](https://auspices-iris.netlify.app/?path=/story/layout-joined--contact-sheet). Each story's Code panel includes the imports.
 
 ### Joined dialogs and tables
 
 `DialogContent` joins its children vertically. Give each row an outline with `DialogTitle`, `DialogDescription`, `Cell` or a control. Wrap form contents in `<Joined direction="vertical">` and use `<Joined equal>` for side-by-side actions.
 
-Place [TableButton](http://localhost:6007/?path=/story/components-layout--table-button) or [TableLink](http://localhost:6007/?path=/story/components-layout--table-link) directly inside a `th` or `td` as its only child. The hit area and keyboard focus ring cover the whole cell, including padding. Keep the sorting state on the header.
+Place [TableButton](https://auspices-iris.netlify.app/?path=/story/components-layout--table-button) or [TableLink](https://auspices-iris.netlify.app/?path=/story/components-layout--table-link) directly inside a `th` or `td` as its only child. The hit area and keyboard focus ring cover the whole cell, including padding. Keep the sorting state on the header.
 
 ```tsx
 <th scope="col" aria-sort={ascending ? "ascending" : "descending"}>
@@ -161,7 +190,7 @@ Place [TableButton](http://localhost:6007/?path=/story/components-layout--table-
 <td><TableLink href="/works/transit">Transit</TableLink></td>
 ```
 
-The [edition inventory](http://localhost:6007/?path=/story/examples--complex-table) combines grouped headers, sorting, search, availability filters and totals. Click a work to preview it or a medium to filter.
+The [edition inventory](https://auspices-iris.netlify.app/?path=/story/examples--complex-table) combines grouped headers, sorting, search, availability filters and totals. Click a work to preview it or a medium to filter.
 
 ### Gaea examples
 
@@ -169,18 +198,18 @@ These [interactive stories](stories/examples/Gaea.stories.tsx) use local state. 
 
 | Example | Pattern |
 | --- | --- |
-| [Collections](http://localhost:6007/?path=/story/examples-gaea--collections) | Find or create, confirm, and paginate with `getPageHref`. The example uses hash links to keep the story open. |
-| [Collection grid](http://localhost:6007/?path=/story/examples-gaea--collection-grid) | Click or Space selects. Double-click or Enter calls `FileGrid.onOpen`. Per-file `actions` render beside the tile for reordering and removal with undo. |
-| [Locus](http://localhost:6007/?path=/story/examples-gaea--locus) | Open with ⌘K or Ctrl+K in the preview. Type to filter, use arrows to move, Enter to choose and Escape to dismiss. |
-| [Capture](http://localhost:6007/?path=/story/examples-gaea--capture) | Choose multiple destinations across filtered results. |
-| [Add content](http://localhost:6007/?path=/story/examples-gaea--add-content) | Enter text or drop or choose multiple files. Upload progress is simulated. No file contents leave the browser. |
-| [Content editor](http://localhost:6007/?path=/story/examples-gaea--content-editor) | Edit text and metadata, debounce updates, reject duplicate keys and download the saved record. |
-| [Collection settings](http://localhost:6007/?path=/story/examples-gaea--collection-settings) | Track changes, preview publishing and require a matching title to confirm deletion. |
-| [Account](http://localhost:6007/?path=/story/examples-gaea--account) | Join read-only fields and a scoped theme switch. |
+| [Collections](https://auspices-iris.netlify.app/?path=/story/examples-gaea--collections) | Find or create, confirm, and paginate with `getPageHref`. The example uses hash links to keep the story open. |
+| [Collection grid](https://auspices-iris.netlify.app/?path=/story/examples-gaea--collection-grid) | Click or Space selects. Double-click or Enter calls `FileGrid.onOpen`. Per-file `actions` render beside the tile for reordering and removal with undo. |
+| [Locus](https://auspices-iris.netlify.app/?path=/story/examples-gaea--locus) | Open with ⌘K or Ctrl+K in the preview. Type to filter, use arrows to move, Enter to choose and Escape to dismiss. |
+| [Capture](https://auspices-iris.netlify.app/?path=/story/examples-gaea--capture) | Choose multiple destinations across filtered results. |
+| [Add content](https://auspices-iris.netlify.app/?path=/story/examples-gaea--add-content) | Enter text or drop or choose multiple files. Upload progress is simulated. No file contents leave the browser. |
+| [Content editor](https://auspices-iris.netlify.app/?path=/story/examples-gaea--content-editor) | Edit text and metadata, debounce updates, reject duplicate keys and download the saved record. |
+| [Collection settings](https://auspices-iris.netlify.app/?path=/story/examples-gaea--collection-settings) | Track changes, preview publishing and require a matching title to confirm deletion. |
+| [Account](https://auspices-iris.netlify.app/?path=/story/examples-gaea--account) | Join read-only fields and a scoped theme switch. |
 
 ## Icons
 
-`IconButton` accepts a built-in name such as `icon="close"` or an SVG element. Give the button an accessible `label`. The [icon examples](http://localhost:6007/?path=/story/composition--icons) use Phosphor Light at medium size and Regular for smaller controls.
+`IconButton` accepts a built-in name such as `icon="close"` or an SVG element. Give the button an accessible `label`. The [icon examples](https://auspices-iris.netlify.app/?path=/story/composition--icons) use Phosphor Light at medium size and Regular for smaller controls.
 
 Install `@phosphor-icons/react` in your app if you want Phosphor. Use its server entry point for React Server Components.
 
@@ -195,7 +224,7 @@ export function SearchButton() {
 
 ## Notifications
 
-Mount `<Toaster>{children}</Toaster>` once in your app layout. Any client descendant can call `useToast()`. See [the working Next.js example](examples/next/app/bookmark.tsx) and [the queue demo](http://localhost:6007/?path=/story/feedback--toast-queue).
+Mount `<Toaster>{children}</Toaster>` once in your app layout. Any client descendant can call `useToast()`. See [the working Next.js example](examples/next/app/bookmark.tsx) and [the queue demo](https://auspices-iris.netlify.app/?path=/story/feedback--toast-queue).
 
 ```tsx
 "use client"
@@ -231,5 +260,6 @@ Run `npm run verify` for all checks before a release. See [Publishing](PUBLISHIN
 - `npm run check` type-checks source, Panda styles, stories and tests.
 - `npm run css` regenerates CSS after style changes. For continuous updates use `npm run css -- --watch` alongside Storybook.
 - `npm run build` emits the package into `dist`. Panda compiles the namespaced rules in [styles](styles) at build time. All variants ship without scanning the consumer.
-- `npm run build:storybook` generates the static catalog.
+- `npm run build` also generates the agent references from source, the Storybook index and compiled CSS. Run it again after editing the stories, docs or tokens during a dev session.
+- `npm run build:storybook` generates the static catalog and reference files. Run `npm run test:agents` after that build to validate the static files and compile examples against an npm tarball.
 - `npx playwright install chromium` installs the browser once. `npm test` exercises the catalog. `npm run test:next` separately checks production rendering, form submission without JavaScript, and hydration.

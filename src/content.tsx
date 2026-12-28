@@ -8,7 +8,12 @@ import {
 } from "./base.js";
 import { classes, type Size } from "./internal.js";
 
-type BoxProps = ComponentProps<"div"> & { size?: Size };
+type BoxProps = ComponentProps<"div"> & {
+  /** Override the inherited control size. */
+  size?: Size;
+};
+
+/** Group content in a plain div that can establish a local Iris size without drawing an outline. */
 export function Box({ size, className, ...props }: BoxProps) {
   return (
     <div
@@ -18,11 +23,16 @@ export function Box({ size, className, ...props }: BoxProps) {
     />
   );
 }
+
+/** Apply theme colors and typography to a subtree. Set data-iris-theme on html to include body portals. */
 export function Surface({
   theme,
   className,
   ...props
-}: BoxProps & { theme?: "light" | "dark" }) {
+}: BoxProps & {
+  /** Override inherited colors for this subtree only. */
+  theme?: "light" | "dark";
+}) {
   return (
     <Box
       {...props}
@@ -31,14 +41,19 @@ export function Surface({
     />
   );
 }
+
+/** Add a non-interactive section heading inside ActionList. Label the list separately for assistive technology. */
 export function ActionLabel({ className, ...props }: ComponentProps<"div">) {
   return <div {...props} className={classes("iris-menu-label", className)} />;
 }
+
+/** Join exactly two children in a 25/75 split. Override --iris-split for a different first column. */
 export function Split({
   children,
   className,
   ...props
 }: Omit<JoinedProps, "children" | "equal" | "columns"> & {
+  /** First and second panes, in reading order. */
   children: [ReactNode, ReactNode];
 }) {
   return (
@@ -47,12 +62,19 @@ export function Split({
     </Joined>
   );
 }
+
+/** Reserve a responsive frame with a width-to-height ratio. The optional height limit caps its width. */
 export function AspectRatio({
   ratio = 1,
   style,
   maxHeight,
   ...props
-}: BoxProps & { ratio?: number; maxHeight?: number }) {
+}: BoxProps & {
+  /** Width divided by height. Defaults to 1 for a square. */
+  ratio?: number;
+  /** Height limit in pixels used to calculate the maximum width. */
+  maxHeight?: number;
+}) {
   return (
     <Box
       {...props}
@@ -65,6 +87,8 @@ export function AspectRatio({
     />
   );
 }
+
+/** Show a crossed frame for unavailable media. Give it dimensions or an aspect ratio. */
 export function Placeholder({ children, className, ...props }: BoxProps) {
   return (
     <Box {...props} className={classes("iris-placeholder", className)}>
@@ -76,18 +100,33 @@ export function Placeholder({ children, className, ...props }: BoxProps) {
     </Box>
   );
 }
+
+/** Apply Iris typography and spacing to semantic headings, paragraphs, links and code blocks. */
 export function Prose({ className, ...props }: BoxProps) {
   return <Box {...props} className={classes("iris-prose", className)} />;
 }
+
+/** Render inline monospace text. Wrap in pre for multiline source. */
 export function Code({ className, ...props }: ComponentProps<"code">) {
   return <code {...props} className={classes("iris-code", className)} />;
 }
 
 export type TagProps = Omit<ComponentProps<"span">, "children"> & {
+  /** Use neutral for status and metadata. The default auto color is derived from the label. */
   tone?: "auto" | "neutral";
 } & (
-    | { label: string; children?: ReactNode }
-    | { label?: never; children: string }
+    | {
+        /** Stable source for the color. Required for non-text children. */
+        label: string;
+        /** Visible content, defaulting to the label. */
+        children?: ReactNode;
+      }
+    | {
+        /** Omit the label when the text itself determines the color. */
+        label?: never;
+        /** Plain text used for both the visible label and the color. */
+        children: string;
+      }
   );
 
 function tagColors(label: string) {
@@ -107,6 +146,7 @@ function tagColors(label: string) {
   };
 }
 
+/** Color a category deterministically by its text. Supply label for linked content and tone="neutral" for metadata. */
 export function Tag({
   label,
   tone = "auto",
@@ -130,11 +170,15 @@ export function Tag({
   );
 }
 
+/** Keep an outlined cell in place during work. Its busy state controls the loading indicator. */
 export function LoadingCell({
   loading = true,
   children,
   ...props
-}: BoxProps & { loading?: boolean }) {
+}: BoxProps & {
+  /** Mark the cell busy. Defaults to true. */
+  loading?: boolean;
+}) {
   return (
     <Cell {...props} aria-busy={loading}>
       {children ?? " "}
@@ -142,6 +186,7 @@ export function LoadingCell({
   );
 }
 
+/** Provide native button and keyboard behavior for an action with no visible cell border or padding. */
 export function PlainButton({
   className,
   type = "button",
@@ -174,10 +219,15 @@ const icons = {
   minus: <path d="M2 8h12" />,
 };
 export type IconName = keyof typeof icons;
+
+/** Render a decorative built-in SVG at the current text size. Give the containing control an accessible name. */
 export function Icon({
   name,
   ...props
-}: ComponentProps<"svg"> & { name: IconName }) {
+}: ComponentProps<"svg"> & {
+  /** Built-in glyph to render. */
+  name: IconName;
+}) {
   return (
     <svg
       width="1em"
@@ -192,13 +242,17 @@ export function Icon({
     </svg>
   );
 }
+
+/** Display a named glyph or custom SVG in a compact Button with a required accessible label. */
 export function IconButton({
   icon,
   label,
   className,
   ...props
 }: Omit<ButtonProps, "children"> & {
+  /** Built-in Icon name or a rendered icon element such as a Phosphor SVG. */
   icon: IconName | ReactElement;
+  /** Accessible button name, even when only the icon is visible. */
   label: string;
 }) {
   return (

@@ -22,20 +22,36 @@ import { Icon, PlainButton } from "./content.js";
 import { Spinner } from "./base.js";
 
 export type ToastMessage = {
+  /** Short notification summary. */
   title: string;
+  /** Optional detail displayed after the title. */
   description?: ReactNode;
+  /** Defaults to info. Loading persists by default and error is announced immediately. */
   tone?: "info" | "error" | "loading" | "success";
+  /** Override the timeout in milliseconds for this message. */
   duration?: number;
-  action?: { label: string; onClick: () => void; altText?: string };
+  /** Optional action and accessible alternative, for example Undo. */
+  action?: {
+    /** Button text. */
+    label: string;
+    /** Run the action when the button is activated. */
+    onClick: () => void;
+    /** Announce another way to perform the action. Defaults to the label. */
+    altText?: string;
+  };
 };
 type Entry = ToastMessage & { id: number; revision: number };
 type Notifications = {
+  /** Enqueue text or a message and return its numeric ID. */
   toast: (message: string | ToastMessage) => number;
+  /** Replace an active or queued message by ID and restart its timer. */
   update: (id: number, message: ToastMessage) => void;
+  /** Remove one message by ID or omit the ID to clear the queue. */
   dismiss: (id?: number) => void;
 };
 const Context = createContext<Notifications | null>(null);
 
+/** Access the nearest Toaster. toast returns an ID, update replaces a message and restarts its timer, and dismiss without an ID clears all. */
 export function useToast() {
   const value = useContext(Context);
   if (!value)
@@ -45,15 +61,20 @@ export function useToast() {
   return value;
 }
 
+/** Mount once around consumers of useToast. Queued timers start when visible. Loading messages persist until updated or dismissed by default. */
 export function Toaster({
   children,
   limit = 3,
   duration = 5000,
   position = "bottom-right",
 }: {
+  /** Descendants that may call useToast. */
   children: ReactNode;
+  /** Maximum visible notifications. Defaults to three with a minimum of one. */
   limit?: number;
+  /** Default timeout in milliseconds, starting when a message is shown. Defaults to 5000. */
   duration?: number;
+  /** Viewport corner. Defaults to bottom-right. */
   position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
 }) {
   const [queue, setQueue] = useState<Entry[]>([]);

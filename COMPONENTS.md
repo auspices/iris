@@ -1,6 +1,6 @@
 # Component guide
 
-Start with [Migrating from Eos](MIGRATION.md) for installation, examples and behavior changes. For interactive examples, open [Storybook](http://localhost:6007/?path=/story/iris--overview).
+Start with [Migrating from Eos](MIGRATION.md) for installation, examples and behavior changes. For interactive examples, open [Storybook](https://auspices-iris.netlify.app/?path=/story/iris--overview).
 
 ## Eos migration
 
@@ -50,7 +50,7 @@ Start with [Migrating from Eos](MIGRATION.md) for installation, examples and beh
 | Skeleton | Skeleton | Reserve content space. |
 | Spinner | Spinner | Twelve stepped spokes inherit the text color. Reduced motion keeps the indicator still. |
 | Split | Split | Two children with a default 25/75 split. Adjust `--iris-split`. |
-| Stack | Stack, Joined | Stack controls gaps. Joined shares outlines across rows, columns and [grids](http://localhost:6007/?path=/story/layout-joined--control-panel). Cell and nested Joined support span and rowSpan. |
+| Stack | Stack, Joined | Stack controls gaps. Joined shares outlines across rows, columns and [grids](https://auspices-iris.netlify.app/?path=/story/layout-joined--control-panel). Cell and nested Joined support span and rowSpan. |
 | Tag | Tag | Text determines a stable color. Pass `tone="neutral"` for metadata or `label` for linked content. |
 | Themer | ThemeSwitch, Surface | The host controls light, dark or system mode. Set `data-iris-theme` on html for overlays. |
 | Tooltip | Tooltip | Wrap a focusable trigger and pass content. |

@@ -5,6 +5,7 @@ import { Notice } from "./base.js";
 import { ToggleGroup, ToggleItem } from "./controls.js";
 import { classes, type Size } from "./internal.js";
 
+/** Show a high-contrast announcement with an optional built-in dismiss action. */
 export function Banner({
   children,
   className,
@@ -12,7 +13,9 @@ export function Banner({
   onDismiss,
   ...props
 }: ComponentProps<typeof Notice> & {
+  /** Show the built-in close control. Defaults to true. */
   dismissible?: boolean;
+  /** Called when the user dismisses the banner. */
   onDismiss?: () => void;
 }) {
   const [visible, setVisible] = useState(true);
@@ -36,13 +39,18 @@ export function Banner({
 }
 
 export type Theme = "light" | "dark" | "system";
+
+/** Choose light, system or dark. The host applies the selected theme and persists the preference. */
 export function ThemeSwitch({
   value,
   onValueChange,
   size = "small",
 }: {
+  /** Current host preference, including system for automatic colors. */
   value: Theme;
+  /** Apply the selected theme in the host. Remove data-iris-theme for system. */
   onValueChange: (value: Theme) => void;
+  /** Size of the theme controls. Defaults to small. */
   size?: Size;
 }) {
   return (

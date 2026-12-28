@@ -50,7 +50,9 @@ export function Notification() {
         <ToastTitle>Drawing saved</ToastTitle>
         <ToastDescription>Filed under Editions.</ToastDescription>
         <ToastClose asChild>
-          <PlainButton className="iris-toast-action">Dismiss</PlainButton>
+          <PlainButton style={{ textDecoration: "underline" }}>
+            Dismiss
+          </PlainButton>
         </ToastClose>
       </Toast>
       <ToastViewport />

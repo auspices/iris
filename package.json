@@ -1,6 +1,6 @@
 {
   "name": "@auspices/iris",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Flat, composable React 19 controls with shared outlines and precompiled CSS.",
   "repository": {
     "type": "git",
@@ -16,7 +16,8 @@
   "files": [
     "dist",
     "COMPONENTS.md",
-    "MIGRATION.md"
+    "MIGRATION.md",
+    "skills/iris"
   ],
   "sideEffects": [
     "*.css"
@@ -26,18 +27,23 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./components.json": "./dist/agents/components.json",
+    "./patterns.json": "./dist/agents/patterns.json",
+    "./tokens.json": "./dist/agents/tokens.json"
   },
   "scripts": {
     "css": "panda cssgen --outfile styles/iris.css --minify",
-    "build": "tsc -p tsconfig.build.json && npm run css && cp styles/iris.css dist/styles.css",
+    "build": "tsc -p tsconfig.build.json && npm run css && cp styles/iris.css dist/styles.css && npm run docs",
     "check": "tsc --noEmit",
-    "verify": "npm run check && npm test && npm run test:next && npm run build:storybook",
+    "verify": "npm run check && npm test && npm run test:next && npm run build:storybook && npm run test:agents",
     "prepack": "npm run build",
-    "start": "npm run css && storybook dev -p 6007",
-    "build:storybook": "npm run css && storybook build",
+    "start": "npm run build && storybook dev -p 6007",
+    "build:storybook": "npm run build && storybook build",
     "test": "npm run build && playwright test",
-    "test:next": "npm run build && npm --prefix examples/next ci --no-fund --no-audit && npm --prefix examples/next run build && IRIS_NEXT=1 playwright test"
+    "test:next": "npm run build && npm --prefix examples/next ci --no-fund --no-audit && npm --prefix examples/next run build && IRIS_NEXT=1 playwright test",
+    "docs": "storybook index --quiet -o node_modules/.iris-stories.json && node scripts/agent-docs.mjs",
+    "test:agents": "node --test tests/agents.test.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

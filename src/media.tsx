@@ -5,6 +5,7 @@ import { PlainButton, Placeholder } from "./content.js";
 import { Spinner } from "./base.js";
 import { classes } from "./internal.js";
 
+/** Display a small circular image or fallback content with the same accessible name. */
 export function Avatar({
   src,
   alt,
@@ -12,8 +13,11 @@ export function Avatar({
   className,
   ...props
 }: ComponentProps<typeof A.Root> & {
+  /** Image URL. Omit it to show the fallback. */
   src?: string;
+  /** Accessible name shared by the avatar and its fallback. */
   alt: string;
+  /** Content such as initials while the image is unavailable. */
   fallback: ReactNode;
 }) {
   return (
@@ -27,12 +31,19 @@ export function Avatar({
 }
 
 export type ImageProps = Omit<ComponentProps<"img">, "src" | "placeholder"> & {
+  /** Full image URL. Supply width and height to reserve space. */
   src: string;
+  /** Alternative text. Use an empty string for decorative images. */
   alt: string;
+  /** Low-resolution image URL shown during loading. */
   placeholder?: string;
+  /** Content on failure. Defaults to a crossed Placeholder. */
   fallback?: ReactNode;
+  /** Show a Spinner until the main image loads. */
   indicator?: boolean;
 };
+
+/** Reserve space with width and height and replace failed images with a fallback. Changing the source resets loading. */
 export function Image({ src, srcSet, ...props }: ImageProps) {
   return (
     <ImageSource
@@ -95,7 +106,14 @@ function ImageSource({
   );
 }
 
-type FileProps = { label: string; meta?: ReactNode; children?: ReactNode };
+type FileProps = {
+  /** Filename displayed below the preview. */
+  label: string;
+  /** Supporting text outside the filename highlight. */
+  meta?: ReactNode;
+  /** Preview content such as an Image. */
+  children?: ReactNode;
+};
 function FilePreview({ label, meta, children }: FileProps) {
   return (
     <>
@@ -108,6 +126,7 @@ function FilePreview({ label, meta, children }: FileProps) {
   );
 }
 
+/** Render a single file action as a button containing a preview, filename and optional metadata. */
 export function FileTile({
   label,
   meta,
@@ -124,17 +143,23 @@ export function FileTile({
   );
 }
 
+/** Select file IDs with a multiple toggle group. Space toggles selection. Enter or double-click opens a file when onOpen is set. */
 export function FileGrid({
   files,
   onOpen,
   className,
   ...props
 }: Omit<Group.ToggleGroupMultipleProps, "type" | "children"> & {
+  /** Supply a stable string id and filename label per tile. Use children for the preview, meta for details and actions for sibling controls. */
   files: readonly (FileProps & {
+    /** The selection value and argument to onOpen. */
     id: string;
+    /** Exclude this tile from selection. */
     disabled?: boolean;
+    /** Sibling controls outside the tile button, such as a file menu. */
     actions?: ReactNode;
   })[];
+  /** Open a tile by ID on double-click or Enter. */
   onOpen?: (id: string) => void;
 }) {
   return (
