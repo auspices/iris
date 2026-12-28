@@ -1,0 +1,257 @@
+import { defineGlobalStyles, defineStyles } from "@pandacss/dev";
+
+export const surface = defineStyles({
+  boxSizing: "border-box",
+  margin: "0",
+  border: "1px solid var(--iris-ink)",
+  borderRadius: "0",
+  background: "var(--iris-paper)",
+  color: "var(--iris-ink)",
+  font: "400 var(--iris-size)/1.33 var(--iris-font)",
+  letterSpacing: "normal",
+  WebkitFontSmoothing: "antialiased",
+  minWidth: "0",
+});
+export const focus = defineStyles({
+  outline: "2px solid var(--iris-accent)",
+  outlineOffset: "-3px",
+  zIndex: "1",
+  position: "relative",
+});
+export const disabled = defineStyles({
+  color: "var(--iris-disabled)",
+  borderColor: "var(--iris-disabled)",
+  cursor: "default",
+});
+export const base = defineGlobalStyles({
+  ".iris-table": {
+    ...surface,
+    borderCollapse: "collapse",
+    width: "100%",
+    textAlign: "start",
+  },
+  ".iris-table :is(th,td)": {
+    fontWeight: "normal",
+    textAlign: "start",
+    border: "1px solid var(--iris-ink)",
+    padding: "var(--iris-py) var(--iris-px)",
+  },
+  // Keep native table sizing. The sole action covers padding and spanning rows.
+  ".iris-table :is(th,td):has(> .iris-table-action:only-child)": {
+    position: "relative",
+    "& > .iris-table-action": {
+      position: "static",
+      gap: "0.5em",
+      textUnderlineOffset: "0.15em",
+      "&::after": { content: '""', position: "absolute", inset: "0" },
+      "&:focus-visible": { outline: "none" },
+    },
+    "&:has(> .iris-table-action:focus-visible)": focus,
+    "&:has(> .iris-table-action:hover:not(:disabled))": {
+      background: "var(--iris-subtle)",
+    },
+  },
+  ".iris-definitions": {
+    ...surface,
+    display: "grid",
+    gridTemplateColumns: "fit-content(45%) minmax(0,1fr)",
+    borderWidth: "1px 0 0 1px",
+  },
+  ".iris-definitions > :is(dt,dd)": {
+    margin: "0",
+    padding: "var(--iris-py) var(--iris-px)",
+    border: "solid var(--iris-ink)",
+    borderWidth: "0 1px 1px 0",
+    overflowWrap: "anywhere",
+  },
+  ".iris-stack, .iris-joined": {
+    display: "flex",
+    minWidth: "0",
+    flexDirection: "row",
+    "&[data-direction=vertical], &[data-orientation=vertical]": {
+      flexDirection: "column",
+    },
+    "& > *": { minWidth: "0" },
+  },
+  ".iris-stack": {
+    "&[data-wrap]": { flexWrap: "wrap" },
+    "&[data-gap=small]": { gap: "0.5rem" },
+    "&[data-gap=medium]": { gap: "1rem" },
+    "&[data-gap=large]": { gap: "2rem" },
+  },
+  ".iris-joined": {
+    "&[data-equal] > *": { flex: "1 1 0" },
+    "&:is([data-direction=vertical],[data-orientation=vertical]) > * + *": {
+      marginBlockStart: "-1px",
+    },
+    "&:not([data-direction=vertical],[data-orientation=vertical]) > * + *": {
+      marginInlineStart: "-1px",
+    },
+    "&[data-direction=responsive]": {
+      "@media (width < 48em)": {
+        flexDirection: "column",
+        "& > * + *": { marginInlineStart: "0", marginBlockStart: "-1px" },
+      },
+    },
+    "& > :focus-within": { zIndex: "1" },
+  },
+  ".iris-grid": { display: "grid", gap: "1rem" },
+  ".iris-cell": {
+    ...surface,
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    padding: "var(--iris-py) var(--iris-px)",
+
+    "&:focus-visible": focus,
+    "&:disabled": disabled,
+    "&[aria-invalid=true]": { borderColor: "var(--iris-danger)" },
+  },
+  ".iris-button": {
+    display: "inline-flex",
+    justifyContent: "center",
+    cursor: "pointer",
+    textDecoration: "none",
+    userSelect: "none",
+    appearance: "none",
+    "&:hover:not(:disabled)": { color: "var(--iris-muted)" },
+    "&:is([aria-current=page],[aria-pressed=true],[aria-selected=true],[data-state=on])":
+      {
+        boxShadow: "inset 0 0 0 2px currentColor",
+        textDecoration: "underline",
+      },
+    "&:active:not(:disabled)": {
+      background: "var(--iris-ink)",
+      color: "var(--iris-paper)",
+    },
+  },
+  ".iris-input": {
+    display: "block",
+    width: "100%",
+    appearance: "none",
+    "&:focus": focus,
+    "&::placeholder": { color: "var(--iris-muted)", opacity: "1" },
+    "&:hover::placeholder": { textDecoration: "underline" },
+    "&[type=file]::file-selector-button": {
+      background: "transparent",
+      color: "inherit",
+      font: "inherit",
+      border: "none",
+      padding: "0",
+      marginInlineEnd: "1rem",
+      textDecoration: "underline",
+      cursor: "pointer",
+    },
+  },
+  "textarea.iris-input": { resize: "vertical" },
+  // Let the input take the space left after labels, selects and actions.
+  ":where(.iris-joined[data-direction=horizontal]) > .iris-input": {
+    flex: "1 1 0%",
+  },
+  ":where(.iris-joined[data-direction=responsive]) > .iris-input": {
+    "@media (min-width: 48em)": { flex: "1 1 0%" },
+  },
+  ".iris-label": { cursor: "pointer", overflowWrap: "anywhere" },
+  ".iris-joined[data-direction=horizontal] > .iris-label": {
+    flexShrink: "0",
+    maxWidth: "50%",
+  },
+  ".iris-field": { minWidth: "0", flex: "1 1 auto" },
+  ".iris-field .iris-joined[data-direction=horizontal] > .iris-label": {
+    flex: "0 0 var(--iris-label-width, 30%)",
+  },
+  ".iris-field :is(.iris-hint,.iris-error)": {
+    font: "400 0.875rem/1.33 var(--iris-font)",
+    padding: "0.5rem",
+    color: "var(--iris-muted)",
+  },
+  ".iris-field .iris-error": { color: "var(--iris-danger)" },
+  ".iris-separator": {
+    border: "none",
+    borderBlockStart: "1px solid var(--iris-ink)",
+    "&[data-orientation=vertical]": {
+      width: "0",
+      borderBlockStart: "none",
+      borderInlineStart: "1px solid var(--iris-ink)",
+      alignSelf: "stretch",
+      minHeight: "1em",
+    },
+    margin: "0",
+    width: "100%",
+  },
+  ".iris-badge": {
+    ...surface,
+    display: "inline-block",
+    fontSize: "min(0.875rem,var(--iris-size))",
+    padding: "0.125rem 0.5rem",
+  },
+  ".iris-truncate": {
+    display: "block",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    minWidth: "0",
+  },
+  ".iris-notice[role=alert]": {
+    color: "var(--iris-danger)",
+    borderColor: "currentColor",
+  },
+  ".iris-progress": {
+    ...surface,
+    appearance: "none",
+    width: "100%",
+    height: "calc(1.33em + 2 * var(--iris-py) + 2px)",
+    display: "block",
+    accentColor: "var(--iris-ink)",
+    "&::-webkit-progress-bar": { background: "var(--iris-paper)" },
+    "&::-webkit-progress-value": { background: "var(--iris-ink)" },
+    "&::-moz-progress-bar": { background: "var(--iris-ink)" },
+  },
+  ".iris-upload": {
+    position: "relative",
+    isolation: "isolate",
+    width: "100%",
+    font: "400 var(--iris-size)/1.33 var(--iris-font)",
+  },
+  ".iris-readout": {
+    position: "absolute",
+    inset: "0",
+    paddingInline: "var(--iris-px)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+    pointerEvents: "none",
+    color: "white",
+    mixBlendMode: "difference",
+    "& > :first-child": {
+      minWidth: "0",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "@media (forced-colors:active)": {
+      mixBlendMode: "normal",
+      color: "CanvasText",
+      background: "Canvas",
+    },
+  },
+  ".iris-spinner": {
+    display: "inline-flex",
+    verticalAlign: "middle",
+    flexShrink: "0",
+    width: "1.5em",
+    height: "1.5em",
+    "@media (prefers-reduced-motion:no-preference)": {
+      animation: "iris-spin 833.33ms steps(12) infinite",
+    },
+  },
+  "@keyframes iris-spin": { to: { transform: "rotate(360deg)" } },
+  ".iris-skeleton": {
+    display: "inline-block",
+    minHeight: "1em",
+    width: "100%",
+    background: "var(--iris-subtle)",
+    color: "transparent",
+  },
+});

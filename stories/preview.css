@@ -1,0 +1,158 @@
+body.sb-show-main {
+  margin: 0;
+  background: var(--iris-paper);
+  color: var(--iris-ink);
+  font: 400 var(--iris-size)/1.33 var(--iris-font);
+  -webkit-font-smoothing: antialiased;
+}
+#storybook-root {
+  padding: clamp(1rem, 4vw, 4rem);
+  max-width: 72rem;
+  margin: auto;
+}
+#storybook-root > .iris-stack {
+  max-width: 38rem;
+}
+.catalog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+.catalog h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 400 2.75rem/1 var(--iris-font);
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+.catalog header code {
+  font:
+    400 0.8125rem/1.4 ui-monospace,
+    monospace;
+  color: var(--iris-muted);
+  letter-spacing: normal;
+  margin-inline-start: 0.5rem;
+  align-self: end;
+  margin-bottom: 4px;
+}
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.75rem 4rem;
+}
+.specimens section {
+  min-width: 0;
+}
+.specimens h2 {
+  display: flex;
+  justify-content: space-between;
+  color: var(--iris-ink);
+  font:
+    400 0.875rem/1.33 ui-monospace,
+    monospace;
+  margin: 0 0 1rem;
+}
+.specimens h2 span {
+  color: var(--iris-muted);
+}
+.choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+.choices label,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+.plot {
+  width: 100%;
+  display: block;
+  border: 1px solid;
+  box-sizing: border-box;
+}
+.spread {
+  justify-content: space-between;
+}
+.tools .iris-cell {
+  padding-inline: 1rem;
+}
+@media (max-width: 56rem) {
+  .specimens,
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .catalog header code {
+    display: none;
+  }
+  .catalog header {
+    margin-bottom: 2rem;
+  }
+}
+@media (max-width: 32rem) {
+  .catalog h1 {
+    font-size: 2rem;
+  }
+  .catalog .iris-cell:not([data-iris-size="small"]) {
+    padding-inline: 0.75rem;
+  }
+  .catalog .iris-panel {
+    padding: 1rem;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .file-study {
+    filter: invert(1);
+  }
+}
+.edition-scroll {
+  overflow-x: auto;
+}
+.edition-table {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.edition-table td:not([colspan]):nth-last-child(-n+3),
+.edition-table thead tr:nth-child(2) th {
+  text-align: end;
+}
+.edition-table th[scope=colgroup] {
+  text-align: center;
+}
+.edition-table .iris-table-action:is(:hover, :focus-visible),
+.edition-work span {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.gaea-row {
+  justify-content: flex-start;
+  text-align: start;
+}
+.gaea-row small {
+  color: var(--iris-muted);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.gaea-bottom {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 2;
+}

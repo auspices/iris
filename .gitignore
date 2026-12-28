@@ -1,0 +1,14 @@
+node_modules/
+dist/
+styled-system/
+storybook-static/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+*.tgz
+styles/iris.css

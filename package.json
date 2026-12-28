@@ -1,0 +1,54 @@
+{
+  "name": "@auspices/iris",
+  "version": "0.1.0",
+  "description": "Flat, composable controls for React.",
+  "type": "module",
+  "files": [
+    "dist",
+    "COMPONENTS.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "css": "panda cssgen --outfile styles/iris.css --minify",
+    "build": "tsc -p tsconfig.build.json && npm run css && cp styles/iris.css dist/styles.css",
+    "check": "tsc --noEmit",
+    "prepack": "npm run build",
+    "start": "npm run css && storybook dev -p 6007",
+    "build:storybook": "npm run css && storybook build",
+    "test": "npm run build && playwright test",
+    "test:next": "npm run build && npm --prefix examples/next ci --no-fund --no-audit && npm --prefix examples/next run build && IRIS_NEXT=1 playwright test"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "radix-ui": "^1.10.0"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "^2.0.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@playwright/test": "1.62.1",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/react-vite": "^11.0.0",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "postcss": "^8",
+    "prettier": "^3",
+    "react": "^19",
+    "react-dom": "^19",
+    "storybook": "^11.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^8"
+  }
+}

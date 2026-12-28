@@ -1,0 +1,175 @@
+"use client";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { Avatar as A, ToggleGroup as Group } from "radix-ui";
+import { PlainButton, Placeholder } from "./content.js";
+import { Spinner } from "./base.js";
+import { classes } from "./internal.js";
+
+export function Avatar({
+  src,
+  alt,
+  fallback,
+  className,
+  ...props
+}: ComponentProps<typeof A.Root> & {
+  src?: string;
+  alt: string;
+  fallback: ReactNode;
+}) {
+  return (
+    <A.Root {...props} className={classes("iris-avatar", className)}>
+      <A.Image src={src} alt={alt} />
+      <A.Fallback role="img" aria-label={alt}>
+        {fallback}
+      </A.Fallback>
+    </A.Root>
+  );
+}
+
+export type ImageProps = Omit<ComponentProps<"img">, "src" | "placeholder"> & {
+  src: string;
+  alt: string;
+  placeholder?: string;
+  fallback?: ReactNode;
+  indicator?: boolean;
+};
+export function Image({ src, srcSet, ...props }: ImageProps) {
+  return (
+    <ImageSource
+      key={JSON.stringify([src, srcSet])}
+      src={src}
+      srcSet={srcSet}
+      {...props}
+    />
+  );
+}
+function ImageSource({
+  placeholder,
+  indicator,
+  fallback,
+  onLoad,
+  onError,
+  alt,
+  width,
+  height,
+  ...props
+}: ImageProps) {
+  const [status, setStatus] = useState<"pending" | "loaded" | "error">(
+    "pending",
+  );
+  const ratio = width && height ? Number(width) / Number(height) : undefined;
+  if (status === "error")
+    return (
+      fallback ?? (
+        <Placeholder
+          role="img"
+          aria-label={alt}
+          style={{ aspectRatio: ratio ?? 1 }}
+        />
+      )
+    );
+  return (
+    <span
+      className="iris-image"
+      style={{ aspectRatio: ratio, maxWidth: width }}
+    >
+      {status === "pending" && placeholder && (
+        <img src={placeholder} alt="" className="iris-preview" />
+      )}
+      <img
+        {...props}
+        width={width}
+        height={height}
+        alt={alt}
+        onLoad={(e) => {
+          setStatus("loaded");
+          onLoad?.(e);
+        }}
+        onError={(e) => {
+          setStatus("error");
+          onError?.(e);
+        }}
+      />
+      {status === "pending" && indicator && <Spinner />}
+    </span>
+  );
+}
+
+type FileProps = { label: string; meta?: ReactNode; children?: ReactNode };
+function FilePreview({ label, meta, children }: FileProps) {
+  return (
+    <>
+      <span className="iris-file-preview">{children}</span>
+      <span className="iris-file-caption">
+        <span className="iris-file-name">{label}</span>
+      </span>
+      {meta != null && <span className="iris-meta">{meta}</span>}
+    </>
+  );
+}
+
+export function FileTile({
+  label,
+  meta,
+  children,
+  className,
+  ...props
+}: FileProps & ComponentProps<"button">) {
+  return (
+    <PlainButton {...props} className={classes("iris-file", className)}>
+      <FilePreview label={label} meta={meta}>
+        {children}
+      </FilePreview>
+    </PlainButton>
+  );
+}
+
+export function FileGrid({
+  files,
+  onOpen,
+  className,
+  ...props
+}: Omit<Group.ToggleGroupMultipleProps, "type" | "children"> & {
+  files: readonly (FileProps & {
+    id: string;
+    disabled?: boolean;
+    actions?: ReactNode;
+  })[];
+  onOpen?: (id: string) => void;
+}) {
+  return (
+    <Group.Root
+      type="multiple"
+      {...props}
+      className={classes("iris-grid iris-files", className)}
+    >
+      {files.map(({ id, disabled, actions, ...file }) => {
+        const tile = (
+          <Group.Item
+            key={id}
+            value={id}
+            disabled={disabled}
+            onDoubleClick={onOpen && (() => onOpen(id))}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && onOpen) {
+                event.preventDefault();
+                onOpen(id);
+              }
+            }}
+            className="iris-plain iris-file"
+          >
+            <FilePreview {...file} />
+          </Group.Item>
+        );
+        return actions == null ? (
+          tile
+        ) : (
+          <div className="iris-file-entry" key={id}>
+            {tile}
+            <div className="iris-file-actions">{actions}</div>
+          </div>
+        );
+      })}
+    </Group.Root>
+  );
+}

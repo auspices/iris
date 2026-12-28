@@ -1,0 +1,757 @@
+import { test, expect, type Page } from "@playwright/test";
+import * as Iris from "../src";
+
+async function story(page: Page, id: string) {
+  await page.goto("/iframe.html?viewMode=story&id=" + id);
+  await expect(page.locator("#storybook-root > *").first()).toBeVisible();
+}
+
+test("small inherits archive typography and responsive shared borders", async ({
+  page,
+}) => {
+  await story(page, "iris-sizing--archive");
+  const link = page.getByRole("link", { name: "Works" });
+  await expect(link).toHaveCSS("font-size", "14px");
+  await expect(link).toHaveCSS("padding", "4px 8px");
+  await expect(page.getByRole("searchbox")).toHaveCSS("font-size", "14px");
+  await expect(page.getByText("Exhibitions", { exact: true }).last()).toHaveCSS(
+    "font-size",
+    "16px",
+  );
+  const second = page.getByRole("link", { name: "Exhibitions" });
+  await expect(second).toHaveCSS("margin-left", "-1px");
+  await page.setViewportSize({ width: 375, height: 810 });
+  await expect(second).toHaveCSS("margin-left", "0px");
+  await expect(second).toHaveCSS("margin-top", "-1px");
+  await expect(link).toHaveCSS("font-size", "12px");
+});
+
+test("all sizes style both trigger and portaled options", async ({ page }) => {
+  await story(page, "iris-sizing--scale");
+  for (const [size, px] of Object.entries({
+    xsmall: 12,
+    small: 14,
+    medium: 16,
+    large: 18,
+  })) {
+    const trigger = page.getByRole("combobox", {
+      name: size + " format",
+      exact: true,
+    });
+    await expect(trigger).toHaveCSS("font-size", px + "px");
+    const text = trigger.locator("span").first();
+    expect(
+      await text.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      size,
+    ).toBe(true);
+    await trigger.click();
+    const heights = await page
+      .getByRole("option")
+      .evaluateAll((items) => items.map((item) => item.clientHeight));
+    expect(new Set(heights).size, size).toBe(1);
+    await expect(page.getByRole("option", { name: "SVG" })).toHaveCSS(
+      "font-size",
+      px + "px",
+    );
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("form controls submit native values and support keyboard selection", async ({
+  page,
+}) => {
+  await story(page, "forms--choices");
+  const trigger = page.getByRole("combobox", { name: "Format" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("option", { name: "TIFF" })).toBeDisabled();
+  await expect(page.getByRole("option", { name: "SVG" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("option", { name: "PDF" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveText("PDF");
+  await page.getByRole("checkbox").click();
+  await page.getByRole("switch").click();
+  await page.getByRole("radio", { name: "A5" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.locator("output")).toHaveText(
+    '{"format":"pdf","grid":"on","invert":"on","size":"a5"}',
+  );
+});
+
+test("field labels and error messages identify the input", async ({ page }) => {
+  await story(page, "forms--fields");
+  const email = page.getByRole("textbox", { name: "Email" });
+  await page.getByText("Email", { exact: true }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(
+    "Enter a complete email address.",
+  );
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+
+test("dialog traps focus, closes on Escape and restores focus", async ({
+  page,
+}) => {
+  await story(page, "iris--overview");
+  const button = page.getByRole("button", { name: "Dialog" });
+  await button.click();
+  const field = page.getByRole("dialog").getByRole("textbox");
+  const dialog = page.getByRole("dialog");
+  const rows = await dialog
+    .locator("h2, p, .iris-field, [data-equal]")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().toJSON()),
+    );
+  const frame = (await dialog.boundingBox())!;
+  expect(rows).toHaveLength(4);
+  expect(rows[0].top).toBeCloseTo(frame.y);
+  for (const [index, row] of rows.entries()) {
+    expect(row.width).toBeCloseTo(frame.width);
+    if (index) expect(row.top).toBeCloseTo(rows[index - 1].bottom - 1);
+  }
+  expect(rows[3].bottom).toBeCloseTo(frame.y + frame.height);
+  await expect(field).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Rename" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+  await button.click();
+  await field.fill("Study");
+  await field.press("Enter");
+  await expect(page.getByText("Renamed to Study")).toBeVisible();
+});
+
+test("keyboard opens nested menus and switches tabs", async ({ page }) => {
+  await story(page, "iris--overview");
+  await page.getByRole("tab", { name: "Drawing" }).press("ArrowRight");
+  await expect(page.getByRole("tabpanel")).toHaveText(/Edition of 25/);
+  await page.getByRole("button", { name: "Menu" }).press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("menuitem", { name: "Rotate" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("menuitem", { name: "90°", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Rotated 90°")).toBeVisible();
+});
+
+test("mobile layout and dark theme include portals", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await story(page, "iris--overview");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await page.getByText("Dark", { exact: true }).click();
+  await page.getByRole("combobox").click();
+  await expect(page.getByRole("listbox")).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
+});
+
+test("plotter sliders change the exported drawing", async ({ page }) => {
+  await story(page, "iris--plotter");
+  await page.getByRole("slider", { name: "Copies" }).press("ArrowRight");
+  await expect(page.locator("#print ellipse")).toHaveCount(49);
+  await page.getByRole("button", { name: "Export…" }).click();
+  const svg = await page
+    .getByRole("link", { name: "Save SVG" })
+    .getAttribute("href");
+  expect(decodeURIComponent(svg!).match(/<ellipse/g)).toHaveLength(49);
+});
+
+test("every public component and hook has an individual example", async ({
+  request,
+}) => {
+  const { entries } = await (await request.get("/index.json")).json();
+  const stories = Object.values<{ title: string; exportName: string }>(entries)
+    .filter((entry) => entry.title.startsWith("Components/"))
+    .map((entry) =>
+      entry.exportName === "UseToast" ? "useToast" : entry.exportName,
+    );
+  expect(stories.sort()).toEqual(Object.keys(Iris).sort());
+});
+
+test("the Code panel shows imports, state and usage", async ({ page }) => {
+  await page.goto("/?path=/story/components-actions--button");
+  await page.getByRole("tab", { name: "Code", exact: true }).click();
+  const source = page.locator("pre").filter({ hasText: "@auspices/iris" });
+  await expect(source).toContainText("useState(0)");
+  await expect(source).toContainText("<Iris.Button");
+});
+
+test("table actions reach the edges of header and body cells", async ({
+  page,
+}) => {
+  await story(page, "components-layout--table-button");
+  const header = page.getByRole("columnheader").first();
+  const corner = { position: { x: 2, y: 2 } };
+  await header.click(corner);
+  await expect(header).toHaveAttribute("aria-sort", "descending");
+  const first = page.getByRole("cell").first();
+  const bounds = (await first.boundingBox())!;
+  await first.click({
+    position: { x: bounds.width - 3, y: bounds.height - 3 },
+  });
+  await expect(first.getByRole("button")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Shift+Tab");
+  await expect(header.getByRole("button")).toBeFocused();
+  await expect(header).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Space");
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await story(page, "components-layout--table-link");
+  await page.getByRole("columnheader").first().click(corner);
+  await expect(page).toHaveURL(/#editions$/);
+  await page.getByRole("cell").first().click(corner);
+  await expect(page).toHaveURL(/#transit$/);
+});
+
+test("edition inventory filters, sorts, totals and opens work details", async ({
+  page,
+}) => {
+  await story(page, "examples--complex-table");
+  const table = page.getByRole("table", { name: "Edition inventory" });
+  const totals = table.locator("tfoot");
+  await table
+    .getByRole("columnheader", { name: "Year" })
+    .click({ position: { x: 3, y: 3 } });
+  await expect(table.locator("tbody tr").first()).toContainText("Two Orbits");
+  await table
+    .locator("tbody tr")
+    .first()
+    .locator("td")
+    .nth(1)
+    .click({ position: { x: 3, y: 3 } });
+  await expect(page.getByRole("searchbox")).toHaveValue("Etching");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(totals.locator("td")).toHaveText(["202", "141", "61"]);
+  await table.getByRole("button", { name: "Available" }).click();
+  await expect(table.locator("tbody tr").first()).toContainText("Cut Corner");
+  await table.getByRole("button", { name: "Available" }).click();
+  await expect(table.locator("tbody tr").first()).toContainText("Transit");
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Sold out" }).click();
+  await expect(totals.locator("td")).toHaveText(["42", "42", "0"]);
+  const search = page.getByRole("searchbox");
+  await search.fill("litho");
+  await expect(table.locator("tbody tr")).toHaveCount(1);
+  await table.getByRole("button", { name: "Small Hours" }).click();
+  await expect(page.getByRole("dialog")).toContainText("180 × 240 mm");
+  await page.getByRole("button", { name: "Close" }).click();
+  await search.fill("absent");
+  await expect(table).toContainText("No matching editions");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(table.locator("tbody tr")).toHaveCount(8);
+});
+
+test("every story renders at phone width", async ({ page, request }) => {
+  test.setTimeout(90000);
+  const { entries } = await (await request.get("/index.json")).json();
+  const ids = Object.keys(entries);
+  expect(ids).toContain("iris-sizing--scale");
+  expect(ids).toContain("forms--choices");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 375, height: 760 });
+  for (const id of ids) {
+    await story(page, id);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      id,
+    ).toBe(375);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("sliders fill the cell, respond across the entire track and keep keyboard control", async ({
+  page,
+}) => {
+  await story(page, "iris--overview");
+  const track = page.locator(".iris-slider");
+  const rect = (await track.boundingBox())!;
+  await track.click({ position: { x: rect.width / 4, y: 3 } });
+  const thumb = page.getByRole("slider", { name: "Opacity" });
+  await expect(thumb).toHaveAttribute("aria-valuenow", "25");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("value", "25");
+  await expect(page.locator(".iris-range")).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
+  expect((await page.locator(".iris-range").boundingBox())!.height).toBeCloseTo(
+    rect.height - 2,
+    0,
+  );
+  await expect(thumb).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await thumb.press("End");
+  await expect(thumb).toHaveAttribute("aria-valuenow", "100");
+  await thumb.press("Home");
+  await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+});
+
+test("menus match the compact rounded pane and support radio selection", async ({
+  page,
+}) => {
+  await story(page, "composition--panels");
+  await page.getByRole("button", { name: "Format" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toHaveCSS("border-radius", "4px");
+  await expect(menu).toHaveCSS("font-size", "14px");
+  const option = page.getByRole("menuitemradio", { name: "SVG" });
+  await option.hover();
+  await expect(option).toHaveCSS("background-color", "rgb(225, 225, 225)");
+  await option.click();
+  await expect(page.locator("output")).toContainText("SVG");
+});
+
+test("toasts queue, update, undo, dismiss and clear", async ({ page }) => {
+  await story(page, "feedback--toast-queue");
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await press("Start upload");
+  await expect(
+    page.getByText("Uploading drawing…", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Notification Uploading" }),
+  ).toHaveCount(1);
+  await press("Finish upload");
+  await expect(
+    page.getByText("Upload complete", { exact: true }),
+  ).toBeVisible();
+  await press("Save");
+  await press("Error");
+  await press("Remove drawing");
+  await expect(page.locator(".iris-toast")).toHaveCount(3);
+  await expect(page.getByText("Drawing removed", { exact: true })).toHaveCount(
+    0,
+  );
+  await page
+    .getByRole("button", { name: "Dismiss", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByText("Drawing removed", { exact: true }),
+  ).toBeVisible();
+  await press("Undo");
+  await expect(page.locator("output")).toHaveText("1 drawing");
+  await press("Dismiss all");
+  await expect(page.locator(".iris-toast")).toHaveCount(0);
+});
+
+test("icon buttons accept Phosphor elements and built-in names", async ({
+  page,
+}) => {
+  await story(page, "composition--icons");
+  const edit = page.getByRole("button", { name: "Edit", exact: true });
+  await expect(edit).toHaveCount(2);
+  for (const button of await edit.all()) {
+    const bounds = (await button.boundingBox())!;
+    expect(bounds.height).toEqual(bounds.width);
+  }
+  await expect(edit.first().locator("svg")).toHaveAttribute(
+    "viewBox",
+    "0 0 256 256",
+  );
+  await edit.first().click();
+  await expect(page.locator("output")).toHaveText("Edit");
+  await page.getByRole("button", { name: "plus" }).click();
+  await expect(page.locator("output")).toHaveText("plus");
+});
+
+test("metadata adds fields on blur, Tab and Enter without submitting the draft", async ({
+  page,
+}) => {
+  await story(page, "forms-editing--metadata");
+  const add = page.getByLabel("Add field");
+  await expect(page.getByRole("button", { name: "Add row" })).toHaveCount(0);
+  await add.fill("Title");
+  await add.press("Tab");
+  await expect(page.getByLabel("Value 3")).toBeFocused();
+  await page.keyboard.type("Study");
+  await expect(add).toHaveValue("");
+  await add.fill("Edition");
+  await add.press("Enter");
+  await expect(page.getByLabel("Value 4")).toBeFocused();
+  await page.keyboard.type("2");
+  await expect(page.locator("output")).toContainText('"Edition": "2"');
+  await add.fill("Notes");
+  await page.getByLabel("New value").click();
+  await expect(page.getByLabel("Value 5")).toBeFocused();
+  await page.getByLabel("Key 5").clear();
+  await expect(page.getByLabel("Value 5")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove Medium" }).click();
+  await expect(page.locator("output")).toHaveText(
+    '{ "Year": "2025", "Title": "Study", "Edition": "2" }',
+  );
+  await expect(page.locator("form [name]")).toHaveCount(6);
+});
+
+test("metadata rejects duplicate additions and preserves duplicate edits until correction", async ({
+  page,
+}) => {
+  await story(page, "forms-editing--metadata");
+  const add = page.getByLabel("Add field");
+  await add.fill("Year");
+  await add.press("Tab");
+  await expect(add).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Key 3")).toHaveCount(0);
+  await add.fill("Date");
+  await add.press("Tab");
+  const key = page.getByRole("textbox", { name: "Key 3" });
+  await key.fill("Year");
+  await page.getByRole("textbox", { name: "Value 3" }).fill("2026");
+  await expect(key).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("form:invalid")).toHaveCount(1);
+  await expect(page.locator("output")).toHaveText("Keys must be unique.");
+  await key.fill("Printed");
+  await page.getByRole("button", { name: "Remove Medium" }).click();
+  await expect(page.locator("form:valid")).toHaveCount(1);
+  await expect(page.locator("output")).toHaveText(
+    '{ "Year": "2025", "Printed": "2026" }',
+  );
+});
+
+test("editing controls clear and refocus, reveal, accept a code and toggle multiple choices", async ({
+  page,
+}) => {
+  await story(page, "forms-editing--fields");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByLabel("Filter")).toBeFocused();
+  await expect(page.getByLabel("Filter")).toHaveValue("");
+  await page.getByRole("button", { name: /show/i }).click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "text");
+  await page
+    .locator(".iris-otp .iris-input")
+    .first()
+    .pressSequentially("123456");
+  await expect(page.locator(".iris-otp .iris-input").last()).toHaveValue("6");
+  await page.getByRole("button", { name: "Formats (1)" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "PNG" }).click();
+  await expect(
+    page.getByRole("menuitemcheckbox", { name: "PNG" }),
+  ).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("output")).toHaveText("svg, png");
+});
+
+test("Finder selection follows the filename across lines and leaves metadata alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 702, height: 540 });
+  await story(page, "media--files");
+  const file = page.getByRole("button", { name: /Study 3/ });
+  const name = file.locator(".iris-file-name");
+  const preview = file.locator(".iris-file-preview");
+  await expect(preview).toHaveCSS("background-color", "rgb(225, 225, 225)");
+  await expect(preview).toHaveCSS("box-shadow", "none");
+  await expect(name).toHaveCSS("background-color", "rgb(225, 225, 225)");
+  expect(
+    await name.evaluate((el) => el.getClientRects().length),
+  ).toBeGreaterThan(1);
+  await page.getByRole("button", { name: /Study 1/ }).click();
+  await expect(name).toHaveCSS("background-color", "rgb(0, 99, 217)");
+  await expect(file.locator(".iris-meta")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await file.click();
+  await expect(name).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
+test("toasts use compact gray and red Eos strips", async ({ page }) => {
+  await story(page, "feedback--toast-queue");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Error", exact: true }).click();
+  const normal = page.locator(".iris-toast[data-tone=info]");
+  const error = page.locator(".iris-toast[data-tone=error]");
+  await expect(normal).toHaveCSS("background-color", "rgb(191, 191, 191)");
+  await expect(normal).toHaveCSS("height", "24px");
+  await expect(normal).toHaveCSS("border-radius", "4px");
+  await expect(normal).toHaveCSS("font-size", "12px");
+  await expect(error).toHaveCSS("background-color", "rgb(219, 0, 0)");
+  await expect(error).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(error).toHaveCSS("border-width", "0px");
+  await expect(page.locator(".iris-toasts")).toHaveCSS("gap", "4px");
+});
+
+test("file grid supports keyboard multi-selection", async ({ page }) => {
+  await story(page, "media--files");
+  await page.getByRole("button", { name: /Study 1/ }).press("Space");
+  await expect(page.locator("output")).toHaveText("2 selected");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect(page.locator("output")).toHaveText("3 selected");
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(page.locator("output")).toHaveText("0 selected");
+});
+
+test("validation and navigation primitives work with the keyboard", async ({
+  page,
+}) => {
+  await story(page, "forms-editing--validation");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Enter an email address.")).toBeVisible();
+  await story(page, "composition--toolbars");
+  await page.getByRole("menuitem", { name: "File" }).press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "New" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: "Undo" })).toBeVisible();
+});
+
+test("a queued toast gets a fresh timer when promoted", async ({ page }) => {
+  await story(page, "feedback--toast-queue");
+  await page.clock.install();
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await press("Start upload");
+  await press("Save");
+  await press("Error");
+  await press("Remove drawing");
+  await page.clock.fastForward(5100);
+  await expect(page.locator(".iris-toast")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await page.clock.fastForward(5100);
+  await expect(page.locator(".iris-toast")).toHaveCount(1);
+  await expect(page.locator(".iris-toast")).toContainText("Uploading drawing");
+});
+
+test("joined field labels fit on one line at desktop and phone widths", async ({
+  page,
+}) => {
+  await story(page, "forms-editing--validation");
+  for (const width of [960, 375]) {
+    await page.setViewportSize({ width, height: 640 });
+    const label = page.getByText("Email", { exact: true });
+    const lines = await label.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    });
+    expect(lines).toBe(1);
+  }
+});
+
+test("switch changes sides instantly and keeps its thumb color", async ({
+  page,
+}) => {
+  await story(page, "forms--choices");
+  const control = page.getByRole("switch", { name: "Invert" });
+  const thumb = control.locator("span");
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+    await expect(thumb).toHaveCSS("transition-duration", "0s");
+    const off = await control.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    const color = await thumb.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    const track = (await control.boundingBox())!;
+    const start = (await thumb.boundingBox())!;
+    expect(start.x - track.x).toBeCloseTo(3);
+    await control.click();
+    await expect(control).toBeChecked();
+    await expect(control).not.toHaveCSS("background-color", off);
+    await expect(thumb).toHaveCSS("background-color", color);
+    const end = (await thumb.boundingBox())!;
+    expect(track.x + track.width - end.x - end.width).toBeCloseTo(3);
+    await control.press("Space");
+    await expect(control).not.toBeChecked();
+    await expect(control).toHaveCSS("background-color", off);
+  }
+});
+
+test("clear stays inside the input at each size and returns focus without resizing", async ({
+  page,
+}) => {
+  await story(page, "components-inputs--clearable-input");
+  for (const [i, field] of (await page.getByRole("textbox").all()).entries()) {
+    const clear = page.getByRole("button", { name: "Clear" }).first();
+    const box = (await field.boundingBox())!;
+    const button = (await clear.boundingBox())!;
+    expect(button.width).toBe(i < 2 ? 16 : 24);
+    expect(button.x + button.width).toBeLessThan(box.x + box.width);
+    expect(button.y + button.height / 2).toBeCloseTo(box.y + box.height / 2, 0);
+    await expect(clear).toHaveCSS("border-radius", "50%");
+    await clear.click();
+    await expect(field).toHaveValue("");
+    await expect(field).toBeFocused();
+    expect(await field.boundingBox()).toEqual(box);
+  }
+});
+
+test("Gaea collections support linked paging, filtering and confirmed creation", async ({
+  page,
+}) => {
+  await story(page, "examples-gaea--collections");
+  await page.getByRole("link", { name: "Next page" }).click();
+  await expect(page).toHaveURL(/#page=2&per=4/);
+  await expect(page.getByText("Screenshots")).toBeVisible();
+  const query = page.getByLabel("Find or create collection");
+  await query.fill("New drawings");
+  await query.press("Enter");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByText("New drawings", { exact: true })).toBeVisible();
+  await expect(query).toHaveValue("");
+});
+
+test("Gaea grid selects, opens, moves and restores files without nested controls", async ({
+  page,
+}) => {
+  await story(page, "examples-gaea--collection-grid");
+  const file = page.locator(".iris-file").filter({ hasText: "Transit.svg" });
+  await expect(file.locator("button")).toHaveCount(0);
+  await file.press("Space");
+  await file.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Transit.svg");
+  await page.keyboard.press("Escape");
+  await expect(file).toHaveAttribute("aria-pressed", "true");
+  const menu = page.getByRole("button", { name: "Actions for Transit.svg" });
+  await file.hover();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "move to bottom" }).click();
+  await expect(page.locator(".iris-file").last()).toHaveText(/Transit.svg/);
+  await menu.click();
+  await page.getByRole("menuitem", { name: "remove" }).click();
+  await expect(file).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await file.dblclick();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("Gaea Locus and capture work by keyboard and preserve filtered selections", async ({
+  page,
+}) => {
+  await story(page, "examples-gaea--locus");
+  await page.keyboard.press("Meta+k");
+  await page.getByRole("combobox").fill("es");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Sky studies", { exact: true })).toBeVisible();
+  await story(page, "examples-gaea--capture");
+  await page.getByRole("textbox").fill("New proof");
+  await page.getByRole("button", { name: "next" }).click();
+  await page.getByRole("button", { name: "add to Notes" }).click();
+  await page.getByRole("textbox").fill("sky");
+  await page.getByRole("button", { name: "add to Sky studies" }).click();
+  await page.getByRole("button", { name: "add to (2)" }).click();
+  await expect(page.getByRole("status")).toContainText("Notes, Sky studies");
+});
+
+test("Gaea add content accepts a local batch and can pick the same files again", async ({
+  page,
+}) => {
+  await story(page, "examples-gaea--add-content");
+  const files = ["proof.txt", "notes.txt"].map((name) => ({
+    name,
+    mimeType: "text/plain",
+    buffer: Buffer.from("proof"),
+  }));
+  await page.locator("#storybook-root input[type=file]").setInputFiles(files);
+  await expect(page.getByRole("progressbar")).toHaveCount(2);
+  await page.getByRole("button", { name: "Add 2" }).click();
+  await expect(page.getByText("proof.txt", { exact: true })).toBeVisible();
+  await page.locator("#storybook-root input[type=file]").setInputFiles(files);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("proof.txt", { exact: true })).toHaveCount(1);
+});
+
+test("Gaea editing debounces metadata, and settings require a matching confirmation", async ({
+  page,
+}) => {
+  await story(page, "examples-gaea--content-editor");
+  await page.getByLabel("Value 1").fill("Gallery");
+  await expect(page.getByText("Editing…")).toBeVisible();
+  await expect(page.locator(".iris-toast")).toContainText("saved");
+  await story(page, "examples-gaea--collection-settings");
+  await page.getByLabel("title", { exact: true }).fill("Proofs");
+  await page.getByRole("button", { name: "save" }).click();
+  await page.getByRole("button", { name: "delete collection" }).click();
+  const confirm = page.getByRole("button", { name: "Delete", exact: true });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel("Confirm title").fill("Proofs");
+  await confirm.click();
+  await expect(page.getByText("Collection deleted")).toBeVisible();
+});
+
+test("checkbox communicates mixed and selected states in both themes", async ({
+  page,
+}) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await story(page, "components-choices--checkbox");
+    const all = page.getByRole("checkbox", { name: "All layers" });
+    const guides = page.getByRole("checkbox", { name: "Guides" });
+    const paper = page.getByRole("checkbox", { name: "Paper" });
+    await expect(all).toHaveAttribute("aria-checked", "mixed");
+    await expect(all.locator("svg").last()).toBeVisible();
+    await expect(all.locator("svg").first()).toBeHidden();
+    const empty = await guides.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    await all.press("Space");
+    await expect(guides).toBeChecked();
+    await expect(guides).not.toHaveCSS("background-color", empty);
+    await expect(guides).toHaveCSS("color", empty);
+    await expect(all.locator("svg").first()).toBeVisible();
+    await expect(all.locator("svg").last()).toBeHidden();
+    await all.press("Space");
+    await expect(guides).not.toBeChecked();
+    await expect(all.locator("svg")).toHaveCount(0);
+    await expect(paper).toBeDisabled();
+    await expect(paper).toBeChecked();
+  }
+});
+
+test("spinner uses twelve discrete steps and stops for reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await story(page, "components-feedback--spinner");
+  const spinner = page.getByRole("status", { name: "Loading" });
+  await expect(spinner.locator("svg path")).toHaveCount(12);
+  await expect(spinner).toHaveCSS("animation-timing-function", "steps(12)");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(spinner).toHaveCSS("animation-name", "none");
+  await expect(spinner).toBeVisible();
+});
+
+test("popover panels fit narrow screens and give form controls room", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 280, height: 480 });
+  await story(page, "components-overlays--popover");
+  const trigger = page.getByRole("button", { name: /Paper/ });
+  await trigger.press("Enter");
+  const panel = page.getByRole("dialog", { name: "Paper" });
+  await expect(panel).toHaveCSS("border-radius", "4px");
+  await expect(panel).toHaveCSS("border-width", "0px");
+  await expect(panel).toHaveCSS("font-size", "12px");
+  const width = panel.getByRole("spinbutton", { name: "Width" });
+  await expect(width).toBeFocused();
+  await width.fill("180");
+  const box = (await panel.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(8);
+  expect(box.x + box.width).toBeLessThanOrEqual(272);
+  expect(await panel.evaluate((el) => el.scrollWidth === el.clientWidth)).toBe(
+    true,
+  );
+  await panel.getByRole("button", { name: "Done" }).click();
+  await expect(trigger).toContainText("180 × 297");
+  await expect(trigger).toBeFocused();
+  await story(page, "components-overlays--popover-close");
+  await page.getByRole("button", { name: "Scale" }).click();
+  expect(
+    (await page.locator(".iris-slider").boundingBox())!.width,
+  ).toBeGreaterThan(220);
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(page.getByRole("dialog")).toContainText("51%");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
