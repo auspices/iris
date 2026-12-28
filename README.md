@@ -158,6 +158,33 @@ See the [Eos migration guide](MIGRATION.md), [component map](COMPONENTS.md) and 
 
 Sliders and progress fill the cell edge to edge. Use `<Slider label="Opacity" value={[opacity]} readout={opacity + "%"} onValueChange={([v]) => setOpacity(v)} />` for a labeled slider. `UploadProgress` displays a label and percentage. Menu panels default to small, with explicit size overrides available.
 
+### Labeled fields
+
+Use `TextField`, `TextAreaField` and `SelectField` for a visible label, a hint or an error. All three accept `label`, `description`, `error` and `direction`. The label sits above a text area and beside an input or select by default. Use `direction="vertical"` to put any label above its control.
+
+Place fields directly inside `<Joined direction="vertical">` to align their horizontal labels. Set `--iris-label-width` on the group to change the starting width from 30%. The column grows to fit the widest label up to 50%. Hints, errors and vertical fields span the full row.
+
+```tsx
+import { Joined, SelectField, TextAreaField } from "@auspices/iris"
+
+export function Details() {
+  return (
+    <Joined direction="vertical">
+      <SelectField
+        label="Visibility"
+        name="visibility"
+        defaultValue="public"
+        options={[
+          { label: "Public", value: "public" },
+          { label: "Unlisted", value: "unlisted" },
+        ]}
+      />
+      <TextAreaField label="Notes" name="notes" rows={4} />
+    </Joined>
+  )
+}
+```
+
 ### Joined grids
 
 Pass `columns={3}` for three equal columns, or use a CSS track list to mix proportional and content-sized columns. Each outlined control occupies one cell. Adjacent outlines share one pixel on both axes.
@@ -209,7 +236,7 @@ These [interactive stories](stories/examples/Gaea.stories.tsx) use local state. 
 
 ## Icons
 
-`IconButton` accepts a built-in name such as `icon="close"` or an SVG element. Give the button an accessible `label`. The [icon examples](https://auspices-iris.netlify.app/?path=/story/composition--icons) use Phosphor Light at medium size and Regular for smaller controls.
+`IconButton` accepts a built-in name such as `icon="close"` or an SVG element. Give the button an accessible `label`. Use `variant="floating"` for a menu or drag handle over a preview. Keep the default outline when the button shares an edge with another control. The [icon examples](https://auspices-iris.netlify.app/?path=/story/composition--icons) use Phosphor Light at medium size and Regular for smaller controls.
 
 Install `@phosphor-icons/react` in your app if you want Phosphor. Use its server entry point for React Server Components.
 

@@ -34,6 +34,18 @@ export function TextField() {
   );
 }
 
+export function TextAreaField() {
+  return (
+    <Iris.TextAreaField
+      name="notes"
+      label="Notes"
+      rows={4}
+      description="Visible to editors only."
+      defaultValue="Framed print"
+    />
+  );
+}
+
 export function Label() {
   return (
     <Iris.Joined>

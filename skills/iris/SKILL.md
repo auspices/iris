@@ -52,10 +52,12 @@ export function Subscribe() {
 ```
 
 - For aligned form rows use `Joined columns="max-content 1fr auto"`. Use `span="full"` for a heading. Set `direction="responsive"` to stack in source order below 48em. Avoid manual negative margins and extra borders.
+- Use `TextField`, `TextAreaField` and `SelectField` for labeled controls with hints and application errors. Keep `Input`, `TextArea` and `Select` for custom rows.
 - Use `FormMessage` directly after a control or its joined row for validation. Keep errors visible without hover.
 - `DialogContent` already joins rows vertically. Include `DialogTitle`, group actions in `<Joined equal>` and use `asChild` on a trigger or close around one button. Avoid nested buttons.
 - Use semantic table markup. A sole `TableButton` or `TableLink` in a `th` or `td` covers the whole cell. Put `aria-sort` on the header.
-- Use `ButtonLink` for navigation, `Toggle` for persistent pressed state and `IconButton` with a meaningful label for compact actions. Use `Tag tone="neutral"` for metadata.
+- Use `ButtonLink` for navigation, `Toggle` for persistent pressed state and `IconButton` with a meaningful label for compact actions. Use `variant="floating"` for handles over a file preview. Use `Tag tone="neutral"` for metadata.
+- Use `FileTile` for an action, `FileLink` for navigation and `FileGrid` for multi-selection. Pass an `Image` or `Placeholder` as the preview. Each tile centers the image in a square and scales it down to fit.
 - Prefer existing Iris controls and their native props. Check the reference before adding a wrapper, copying Eos props or styling a private class.
 
 ## Integrate and verify

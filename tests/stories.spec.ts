@@ -27,6 +27,101 @@ test("small inherits archive typography and responsive shared borders", async ({
   await expect(link).toHaveCSS("font-size", "12px");
 });
 
+test("labeled selects fit narrow rows and submit the selected value", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 640 });
+  await story(page, "components-choices--select-field");
+  const trigger = page.getByRole("combobox", { name: "Visibility" });
+  const label = page.getByText("Visibility", { exact: true });
+  await expect(trigger).toHaveAccessibleDescription("Choose a visibility.");
+  await expect(trigger).toHaveAttribute("aria-invalid", "true");
+  const row = await label.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const parent = el.parentElement!;
+    return {
+      lines: range.getClientRects().length,
+      width: parent.clientWidth,
+      content: parent.scrollWidth,
+      label: el.clientWidth,
+    };
+  });
+  expect(row.lines).toBe(1);
+  expect(row.content).toBe(row.width);
+  expect(row.label).toBeLessThanOrEqual(row.width / 2);
+  await label.click();
+  await page.getByRole("option", { name: "Public" }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(
+    await page
+      .locator("#storybook-root form")
+      .evaluate((form) => new FormData(form as HTMLFormElement).get("state")),
+  ).toBe("public");
+});
+
+test("joined fields share a divider and leave hints full width", async ({
+  page,
+}) => {
+  await story(page, "theme--field-widths");
+  const labels = page.locator(".iris-field .iris-label");
+  await expect(labels).toHaveCount(3);
+  for (const width of [960, 320, 280]) {
+    await page.setViewportSize({ width, height: 720 });
+    const rows = await labels.evaluateAll((elements) =>
+      elements.map((label) => {
+        const row = label.parentElement!.getBoundingClientRect();
+        const control = label.nextElementSibling!.getBoundingClientRect();
+        const rect = label.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return {
+          divider: control.left,
+          overlap: rect.right - control.left,
+          lines: range.getClientRects().length,
+          rowWidth: row.width,
+          rightGap: row.right - control.right,
+        };
+      }),
+    );
+    for (const row of rows) {
+      expect(row.divider).toBe(rows[0].divider);
+      expect(row.overlap).toBe(1);
+      expect(row.lines).toBe(1);
+      expect(row.rightGap).toBe(0);
+    }
+    const hint = await page.getByText("Visible to editors only.").boundingBox();
+    expect(hint!.width).toBe(rows[0].rowWidth);
+  }
+
+  // An unbroken label must wrap within its half of the narrowest row.
+  const long = await labels.first().evaluate((label) => {
+    label.textContent = "AnUnusuallyLongUnbrokenLabel";
+    return {
+      width: label.getBoundingClientRect().width,
+      row: label.parentElement!.clientWidth,
+      overflow: label.scrollWidth - label.clientWidth,
+    };
+  });
+  expect(long.width).toBe(long.row / 2);
+  expect(long.overflow).toBe(0);
+});
+
+test("labeled text areas associate the hint and focus the native control", async ({
+  page,
+}) => {
+  await story(page, "components-inputs--text-area-field");
+  const notes = page.getByRole("textbox", { name: "Notes" });
+  await page.getByText("Notes", { exact: true }).click();
+  await expect(notes).toBeFocused();
+  await expect(notes).toHaveAccessibleDescription("Visible to editors only.");
+  await expect(notes).toHaveAttribute("rows", "4");
+  await notes.fill("New note");
+  await expect(notes).toHaveValue("New note");
+});
+
 function joinedRects(page: Page) {
   return page.locator("[data-grid] > *").evaluateAll((items) =>
     items.map((item) => {
@@ -581,6 +676,50 @@ test("toasts queue, update, undo, dismiss and clear", async ({ page }) => {
   await expect(page.locator(".iris-toast")).toHaveCount(0);
 });
 
+test("floating handles highlight on hover and while the menu is open", async ({
+  page,
+}) => {
+  await story(page, "components-menus--menu-trigger");
+  const handle = page.getByRole("button", { name: "File actions" });
+  const highlight = () =>
+    page
+      .locator(".iris-floating-button")
+      .evaluate(
+        (element) => getComputedStyle(element, "::before").backgroundColor,
+      );
+  await expect(handle).toHaveCSS("width", "31px");
+  await expect(handle).toHaveCSS("height", "21px");
+  await expect(handle).toHaveCSS("border-radius", "4px");
+  await handle.hover();
+  expect(await highlight()).toBe("rgb(225, 225, 225)");
+  await handle.click();
+  await page.getByRole("menuitem", { name: "Copy" }).hover();
+  expect(await highlight()).toBe("rgb(225, 225, 225)");
+  await page.keyboard.press("Escape");
+  await expect(handle).toBeFocused();
+  expect(await highlight()).toBe("rgba(0, 0, 0, 0)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await handle.hover();
+  await expect.poll(highlight).toBe("rgb(63, 63, 63)");
+});
+
+test.describe("touch file actions", () => {
+  test.use({ hasTouch: true });
+
+  test("floating handles are visible before tapping and open the file menu", async ({
+    page,
+  }) => {
+    await story(page, "examples-gaea--collection-grid");
+    const actions = page.locator(".iris-file-actions").first();
+    const handle = actions.getByRole("button");
+    await expect(actions).toHaveCSS("opacity", "1");
+    await expect(handle).toHaveCSS("width", "36px");
+    await expect(handle).toHaveCSS("height", "36px");
+    await handle.tap();
+    await expect(page.getByRole("menu")).toBeVisible();
+  });
+});
+
 test("icon buttons accept Phosphor elements and built-in names", async ({
   page,
 }) => {
@@ -738,6 +877,49 @@ test("toasts use compact gray and red Eos strips", async ({ page }) => {
   await expect(error).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(error).toHaveCSS("border-width", "0px");
   await expect(page.locator(".iris-toasts")).toHaveCSS("gap", "4px");
+});
+
+test("file buttons and links fit images inside equal square previews", async ({
+  page,
+}) => {
+  await page.route("https://picsum.photos/**", (route) => {
+    const [width, height] = route.request().url().split("/").slice(-2);
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%"/></svg>`,
+    });
+  });
+  await story(page, "media--file-previews");
+  const previews = page.locator(".iris-file-preview");
+  const images = previews.locator("img");
+  await expect(images).toHaveCount(3);
+  await images.evaluateAll((nodes) =>
+    Promise.all(nodes.map((node) => (node as HTMLImageElement).decode())),
+  );
+  for (const width of [820, 375]) {
+    await page.setViewportSize({ width, height: 780 });
+    const boxes = await previews.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect()),
+    );
+    expect(boxes).toHaveLength(4);
+    for (const box of boxes) {
+      expect(box.width).toBeCloseTo(boxes[0].width, 0);
+      expect(box.height).toBeCloseTo(box.width, 0);
+    }
+    for (const img of await images.all()) {
+      await expect(img).toHaveCSS("object-fit", "scale-down");
+      const bounds = await img.boundingBox();
+      expect(bounds!.height).toBeLessThanOrEqual(boxes[0].height);
+      expect(bounds!.width).toBeLessThanOrEqual(boxes[0].width);
+    }
+    const placeholder = await previews
+      .locator(".iris-placeholder")
+      .boundingBox();
+    expect(placeholder!.width).toBeGreaterThan(0);
+    expect(placeholder!.width).toEqual(placeholder!.height);
+  }
+  await page.getByRole("link", { name: /Landscape/ }).press("Enter");
+  await expect(page).toHaveURL(/#landscape$/);
 });
 
 test("file grid supports keyboard multi-selection", async ({ page }) => {

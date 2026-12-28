@@ -231,12 +231,14 @@ export function FieldWidths() {
   return (
     <Iris.Stack>
       <div>
-        <Iris.Code>--iris-label-width</Iris.Code> reserves space for a
-        horizontal TextField label. The default is 30% and the label can take up
-        to half the row.
+        <Iris.Code>--iris-label-width</Iris.Code> sets the starting width for
+        horizontal labels. TextField, SelectField and TextAreaField share a
+        column in a vertical Joined. It starts at 30% and grows to fit the
+        widest label, up to half the row.
       </div>
       <Iris.Joined
         direction="vertical"
+        size="large"
         style={{ "--iris-label-width": label + "%" } as React.CSSProperties}
       >
         <Iris.Slider
@@ -248,7 +250,20 @@ export function FieldWidths() {
           onValueChange={([v]) => setLabel(v)}
         />
         <Iris.TextField label="Title" defaultValue="Canal" />
-        <Iris.TextField label="Year" defaultValue="2026" />
+        <Iris.SelectField
+          label="Visibility"
+          defaultValue="public"
+          options={[
+            { label: "Public", value: "public" },
+            { label: "Private", value: "private" },
+          ]}
+        />
+        <Iris.TextAreaField
+          label="Notes"
+          direction="horizontal"
+          rows={2}
+          description="Visible to editors only."
+        />
       </Iris.Joined>
       <div>
         <Iris.Code>--iris-split</Iris.Code> sets the first column of a

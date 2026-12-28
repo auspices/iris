@@ -76,9 +76,27 @@ export function FileTile() {
       <Iris.Image
         alt=""
         src="https://picsum.photos/id/164/300/400"
-        width={90}
-        height={120}
+        width={300}
+        height={400}
       />
     </Iris.FileTile>
+  );
+}
+
+export function FileLink() {
+  return (
+    <Iris.FileLink
+      href="#canal"
+      style={{ width: "8rem" }}
+      label="Canal.jpg"
+      meta="400 × 300"
+    >
+      <Iris.Image
+        alt=""
+        src="https://picsum.photos/id/164/400/300"
+        width={400}
+        height={300}
+      />
+    </Iris.FileLink>
   );
 }

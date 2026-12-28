@@ -96,7 +96,7 @@ export function PageSize() {
 }
 ```
 
-Use `TextField` with `description` and `error` for application messages. For constraint validation, wrap each named field in `FormField` inside a `Form`. Place `FormMessage` immediately after the input or joined label and input row. The message shares their outline. See [the form examples](stories/components/Forms.stories.tsx).
+Use `TextField`, `TextAreaField` and `SelectField` with `description` and `error` for application messages. Pass `label` to associate the caption with the control. Use `TextAreaField` for an Eos multiline input and `SelectField` for an Eos select with a visible label. For constraint validation, wrap each named field in `FormField` inside a `Form`. Place `FormMessage` immediately after the input or joined label and input row. The message shares their outline. See [the form examples](stories/components/Forms.stories.tsx).
 
 ## 4. Replace overlays and notifications
 

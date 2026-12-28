@@ -126,7 +126,7 @@ function FilePreview({ label, meta, children }: FileProps) {
   );
 }
 
-/** Render a single file action as a button containing a preview, filename and optional metadata. */
+/** Render a file action with a square preview above the label and metadata. Images scale down to fit without cropping. */
 export function FileTile({
   label,
   meta,
@@ -140,6 +140,23 @@ export function FileTile({
         {children}
       </FilePreview>
     </PlainButton>
+  );
+}
+
+/** Navigate to a file with the same square preview and caption as FileTile. */
+export function FileLink({
+  label,
+  meta,
+  children,
+  className,
+  ...props
+}: FileProps & ComponentProps<"a">) {
+  return (
+    <a {...props} className={classes("iris-plain iris-file", className)}>
+      <FilePreview label={label} meta={meta}>
+        {children}
+      </FilePreview>
+    </a>
   );
 }
 

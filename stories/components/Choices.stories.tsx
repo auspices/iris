@@ -93,6 +93,27 @@ export function Select() {
   );
 }
 
+export function SelectField() {
+  const [state, setState] = useState("");
+  return (
+    <form>
+      <Iris.SelectField
+        name="state"
+        label="Visibility"
+        size="large"
+        placeholder="Choose"
+        value={state}
+        onValueChange={setState}
+        options={[
+          { label: "Public", value: "public" },
+          { label: "Unlisted", value: "unlisted" },
+        ]}
+        error={!state && "Choose a visibility."}
+      />
+    </form>
+  );
+}
+
 export function MultiSelect() {
   const [types, setTypes] = useState(["Print"]);
   return (

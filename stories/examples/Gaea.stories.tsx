@@ -262,7 +262,7 @@ export function CollectionGrid() {
       <Iris.Menu>
         <Iris.MenuTrigger asChild>
           <Iris.IconButton
-            size="xsmall"
+            variant="floating"
             icon="more"
             label={"Actions for " + id}
           />

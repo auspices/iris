@@ -247,6 +247,7 @@ export function Icon({
 export function IconButton({
   icon,
   label,
+  variant = "outlined",
   className,
   ...props
 }: Omit<ButtonProps, "children"> & {
@@ -254,11 +255,16 @@ export function IconButton({
   icon: IconName | ReactElement;
   /** Accessible button name, even when only the icon is visible. */
   label: string;
+  /** Use floating for actions over media and outlined inside a Joined row. */
+  variant?: "outlined" | "floating";
 }) {
   return (
     <Button
       aria-label={label}
-      className={classes("iris-icon-button", className)}
+      className={classes(
+        variant === "floating" ? "iris-floating-button" : "iris-icon-button",
+        className,
+      )}
       {...props}
     >
       {typeof icon === "string" ? <Icon name={icon} /> : icon}

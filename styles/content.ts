@@ -110,6 +110,32 @@ export const content = defineGlobalStyles({
     minHeight: buttonSize,
     flexShrink: "0",
   },
+  ".iris-button.iris-floating-button": {
+    isolation: "isolate",
+    position: "relative",
+    flexShrink: "0",
+    width: "31px",
+    height: "21px",
+    padding: "0",
+    fontSize: "16px",
+    borderColor: "var(--iris-background)",
+    borderRadius: "4px",
+    boxShadow: "0 0 4px var(--iris-tertiary)",
+    "&:is(:hover,:active,[data-state=open]):not(:disabled)": {
+      color: "var(--iris-primary)",
+      background: "var(--iris-background)",
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        inset: "2px",
+        borderRadius: "4px",
+        background: "var(--iris-hint)",
+        zIndex: "-1",
+      },
+    },
+    "&:focus-visible": { outlineOffset: "1px" },
+    "@media (any-pointer: coarse)": { width: "36px", height: "36px" },
+  },
   ".iris-banner": {
     justifyContent: "space-between",
     background: "var(--iris-primary)",
@@ -212,7 +238,7 @@ export const content = defineGlobalStyles({
     position: "absolute",
     top: "4px",
     insetInlineEnd: "4px",
-    "@media (hover:hover)": {
+    "@media (hover: hover) and (not (any-pointer: coarse))": {
       ".iris-file-entry:not(:hover,:focus-within) &:not(:has([data-state=open]))":
         {
           opacity: "0",
@@ -231,6 +257,7 @@ export const content = defineGlobalStyles({
     overflowWrap: "anywhere",
     textAlign: "center",
     userSelect: "none",
+    textDecoration: "none",
     "&:focus-visible": { outline: "none" },
     "&:focus-visible .iris-file-preview": {
       outline: "2px solid var(--iris-focus)",
@@ -252,10 +279,15 @@ export const content = defineGlobalStyles({
     padding: "4px",
     overflow: "hidden",
     borderRadius: "4px",
-    "& .iris-image, & img": {
-      maxHeight: "100%",
+    "& > :is(.iris-image,.iris-placeholder)": {
+      width: "100%",
+      height: "100%",
+    },
+    "& img": {
       maxWidth: "100%",
-      objectFit: "contain",
+      maxHeight: "100%",
+      height: "100%",
+      objectFit: "scale-down",
     },
   },
   ".iris-file-caption": { maxWidth: "80%" },

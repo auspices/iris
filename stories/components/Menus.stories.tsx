@@ -29,7 +29,7 @@ export function MenuTrigger() {
   return (
     <Iris.Menu>
       <Iris.MenuTrigger asChild>
-        <Iris.IconButton icon="more" label="File actions" />
+        <Iris.IconButton variant="floating" icon="more" label="File actions" />
       </Iris.MenuTrigger>
       <Iris.MenuContent>
         <Iris.MenuItem>Copy</Iris.MenuItem>

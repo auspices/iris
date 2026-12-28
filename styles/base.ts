@@ -178,8 +178,33 @@ export const base = defineGlobalStyles({
   },
   ".iris-field": { minWidth: "0", flex: "1 1 auto" },
   ".iris-field .iris-joined[data-direction=horizontal] > .iris-label": {
-    flex: "0 0 var(--iris-label-width, 30%)",
+    // Prefer the natural label width. Allow long words to wrap at the cap.
+    flex: "0 0 auto",
+    minWidth: "min(var(--iris-label-width, 30%), 50%)",
   },
+  ".iris-field .iris-joined[data-direction=horizontal] > .iris-select": {
+    flex: "1 1 0%",
+  },
+  // Share the divider across sibling fields. Keep hints, errors, vertical
+  // fields and other joined controls on full rows.
+  ".iris-joined[data-direction=vertical]:not([data-grid],[data-equal]):has(> .iris-field ~ .iris-field)":
+    {
+      "@supports (grid-template-columns: subgrid)": {
+        display: "grid",
+        gridTemplateColumns:
+          "minmax(min(var(--iris-label-width, 30%), 50%), max-content) minmax(50%, 1fr)",
+        "& > *, & > .iris-field > *": { gridColumn: "1 / -1" },
+        "& > .iris-field, & > .iris-field > .iris-joined[data-direction=horizontal]":
+          {
+            display: "grid",
+            gridTemplateColumns: "subgrid",
+          },
+        "& > .iris-field > .iris-joined[data-direction=horizontal]": {
+          "& > .iris-label": { minWidth: "0", maxWidth: "none" },
+          "& > .iris-input": { width: "auto" },
+        },
+      },
+    },
   ".iris-validation, .iris-field > :is(.iris-hint,.iris-error)": {
     ...surface,
     display: "block",
