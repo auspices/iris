@@ -1,6 +1,18 @@
 # Publishing @auspices/iris
 
-[Verify and publish Iris](.github/workflows/publish.yml) checks pull requests, pushes to `main` and published GitHub releases. Only a published, non-prerelease GitHub release in `auspices/iris` can run the npm publish job. Creating a tag alone does not publish.
+[Verify and publish Iris](.github/workflows/publish.yml) checks pull requests and publishes new stable versions automatically after they land on `main` in `auspices/iris`. You choose the version in the PR. No manual tag or GitHub release is needed.
+
+## Shipping a change
+
+1. For a new patch, run `npm version patch --no-git-tag-version` and `npm --prefix examples/next install --package-lock-only --ignore-scripts`. Commit `package.json` and both lockfiles. Choose a minor or major version when appropriate. Leave the version unchanged to skip a release if it is already on npm.
+2. Merge the PR after checks pass. The workflow verifies the commit on `main`, packs Iris and runs an npm dry run. Each push to `main` enters the same queue, including direct pushes.
+3. For an unpublished stable version above npm's `latest`, the publish job sends the verified tarball to npm using trusted publishing. After npm succeeds, a separate job creates a matching `vX.Y.Z` tag and GitHub release with generated notes at the verified commit.
+
+Pull requests, forks, prereleases and already published versions never publish. An unavailable registry, a conflicting tag or an unpublished version below `latest` fails the run.
+
+## Recovery
+
+Check the [workflow run](https://github.com/auspices/iris/actions/workflows/publish.yml) and `npm view @auspices/iris version`. If a network error interrupted publishing, check the exact version on npm before retrying. Published versions are immutable. If npm succeeded and only GitHub release creation failed, rerun the failed release job so it uses the original commit.
 
 ## First release
 
@@ -34,10 +46,3 @@
    Alternatively, use the package settings on npm. Choose GitHub Actions, owner `auspices`, repository `iris`, filename `publish.yml`, no environment and direct publishing enabled. No npm token is needed in GitHub.
 
 4. Record the commit as tag `v0.1.0`. Skip the GitHub release for this manually published version to avoid publishing it twice.
-
-## Subsequent versions
-
-1. Update the package version in a pull request. For example, run `npm version patch --no-git-tag-version` and commit the manifest and lockfile changes.
-2. After checks pass and the change lands on `main`, [create a GitHub release](https://github.com/auspices/iris/releases/new) at that commit. Use a tag matching the manifest exactly, such as `v0.1.1`.
-3. Publish the GitHub release. The verification job checks the tag, types, browser behavior, Next.js example and Storybook build, then packs the library and runs an npm dry run. A separate job publishes that tarball using GitHub OIDC.
-4. Check the [workflow run](https://github.com/auspices/iris/actions/workflows/publish.yml) and `npm view @auspices/iris version`. If publishing fails, check whether the version reached npm before retrying. Published versions are immutable.
