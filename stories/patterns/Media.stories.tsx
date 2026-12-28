@@ -4,6 +4,8 @@ import {
   Avatar,
   AspectRatio,
   FileGrid,
+  FileLink,
+  FileTile,
   Image,
   Placeholder,
   Stack,
@@ -88,3 +90,37 @@ export function Files() {
 Files.storyName = "File selection";
 
 Images.storyName = "Image loading";
+
+export function FilePreviews() {
+  return (
+    <Grid minWidth="8rem">
+      <FileTile label="Portrait.jpg" meta="100 × 400">
+        <Image
+          src="https://picsum.photos/id/64/100/400"
+          width={100}
+          height={400}
+          alt=""
+        />
+      </FileTile>
+      <FileLink href="#landscape" label="Landscape.jpg" meta="400 × 100">
+        <Image
+          src="https://picsum.photos/id/10/400/100"
+          width={400}
+          height={100}
+          alt=""
+        />
+      </FileLink>
+      <FileTile label="Icon.png" meta="32 × 32">
+        <img
+          src="https://picsum.photos/id/42/32/32"
+          width={32}
+          height={32}
+          alt=""
+        />
+      </FileTile>
+      <FileTile label="Missing.jpg">
+        <Placeholder />
+      </FileTile>
+    </Grid>
+  );
+}

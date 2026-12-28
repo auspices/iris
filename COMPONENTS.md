@@ -25,7 +25,7 @@ Start with [Migrating from Eos](MIGRATION.md) for installation, examples and beh
 | EmptyFrame | Placeholder | Crossed empty frame, sized by the parent or aspect ratio. |
 | Expandable | Disclosure, Accordion | Standalone content or grouped sections. |
 | Field | TextField, TextAreaField, SelectField, Label, Input | Automatic ID and descriptions, or directly compose your own rows. |
-| File | FileTile, FileGrid | One action or a keyboard-selectable collection with stable IDs. |
+| File | FileTile, FileLink, FileGrid | Choose an action, a link, or a keyboard-selectable collection. Images scale down to fit square previews. |
 | Flyout | Submenu, SubmenuTrigger, SubmenuContent | Compose inside a menu. |
 | GlobalStyles | Surface | Opt in to background, foreground and type on a subtree. The host controls its page reset. |
 | Grid | Grid, Box | Responsive columns with `minWidth`. Use a Box for individual grid cells. |

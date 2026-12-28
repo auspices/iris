@@ -815,6 +815,49 @@ test("toasts use compact gray and red Eos strips", async ({ page }) => {
   await expect(page.locator(".iris-toasts")).toHaveCSS("gap", "4px");
 });
 
+test("file buttons and links fit images inside equal square previews", async ({
+  page,
+}) => {
+  await page.route("https://picsum.photos/**", (route) => {
+    const [width, height] = route.request().url().split("/").slice(-2);
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%"/></svg>`,
+    });
+  });
+  await story(page, "media--file-previews");
+  const previews = page.locator(".iris-file-preview");
+  const images = previews.locator("img");
+  await expect(images).toHaveCount(3);
+  await images.evaluateAll((nodes) =>
+    Promise.all(nodes.map((node) => (node as HTMLImageElement).decode())),
+  );
+  for (const width of [820, 375]) {
+    await page.setViewportSize({ width, height: 780 });
+    const boxes = await previews.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect()),
+    );
+    expect(boxes).toHaveLength(4);
+    for (const box of boxes) {
+      expect(box.width).toBeCloseTo(boxes[0].width, 0);
+      expect(box.height).toBeCloseTo(box.width, 0);
+    }
+    for (const img of await images.all()) {
+      await expect(img).toHaveCSS("object-fit", "scale-down");
+      const bounds = await img.boundingBox();
+      expect(bounds!.height).toBeLessThanOrEqual(boxes[0].height);
+      expect(bounds!.width).toBeLessThanOrEqual(boxes[0].width);
+    }
+    const placeholder = await previews
+      .locator(".iris-placeholder")
+      .boundingBox();
+    expect(placeholder!.width).toBeGreaterThan(0);
+    expect(placeholder!.width).toEqual(placeholder!.height);
+  }
+  await page.getByRole("link", { name: /Landscape/ }).press("Enter");
+  await expect(page).toHaveURL(/#landscape$/);
+});
+
 test("file grid supports keyboard multi-selection", async ({ page }) => {
   await story(page, "media--files");
   await page.getByRole("button", { name: /Study 1/ }).press("Space");

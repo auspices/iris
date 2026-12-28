@@ -257,6 +257,7 @@ export const content = defineGlobalStyles({
     overflowWrap: "anywhere",
     textAlign: "center",
     userSelect: "none",
+    textDecoration: "none",
     "&:focus-visible": { outline: "none" },
     "&:focus-visible .iris-file-preview": {
       outline: "2px solid var(--iris-focus)",
@@ -278,10 +279,15 @@ export const content = defineGlobalStyles({
     padding: "4px",
     overflow: "hidden",
     borderRadius: "4px",
-    "& .iris-image, & img": {
-      maxHeight: "100%",
+    "& > :is(.iris-image,.iris-placeholder)": {
+      width: "100%",
+      height: "100%",
+    },
+    "& img": {
       maxWidth: "100%",
-      objectFit: "contain",
+      maxHeight: "100%",
+      height: "100%",
+      objectFit: "scale-down",
     },
   },
   ".iris-file-caption": { maxWidth: "80%" },
