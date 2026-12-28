@@ -12,8 +12,8 @@ export default definePreview({
         source?.originalSource &&
         !source.code &&
         (title.startsWith("Components/") ||
-          title === "Layout/Joined" ||
-          title === "Theme")
+          title === "Patterns/Joined grids" ||
+          title === "Foundations/Theme")
       ) {
         const imports = [
           'import * as Iris from "@auspices/iris";',
@@ -35,22 +35,6 @@ export default definePreview({
       codePanel: true,
       source: {
         type: "code",
-      },
-    },
-    options: {
-      storySort: {
-        order: [
-          "Iris",
-          ["Overview", "Plotter"],
-          "Theme",
-          "Examples",
-          "Components",
-          "Layout",
-          "Forms",
-          "Navigation",
-          "Overlays",
-          "Feedback",
-        ],
       },
     },
   },

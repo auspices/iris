@@ -18,9 +18,9 @@ import {
   Stack,
   Label,
   type KeyValuePair,
-} from "../src";
-import { formats } from "./examples";
-export default { title: "Forms/Editing" };
+} from "../../src";
+import { formats } from "../shared";
+export default { title: "Patterns/Forms", id: "forms-editing" };
 
 export function Fields() {
   const [tags, setTags] = useState(["svg"]);
@@ -76,7 +76,7 @@ export function Validation() {
         setSaved(true);
       }}
     >
-      <Stack>
+      <Joined direction="vertical">
         <FormField name="email">
           <Joined>
             <FormLabel>Email</FormLabel>
@@ -94,8 +94,12 @@ export function Validation() {
         <FormSubmit asChild>
           <Button type="submit">Save</Button>
         </FormSubmit>
-        {saved && <output>Saved</output>}
-      </Stack>
+      </Joined>
+      {saved && <output>Saved</output>}
     </Form>
   );
 }
+
+Fields.storyName = "Specialized inputs";
+
+Metadata.storyName = "Key-value editing";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Choices" };
+export default { title: "Components/Forms/Choices", id: "components-choices" };
 
 export function Checkbox() {
   const layers = ["Drawing", "Guides"];

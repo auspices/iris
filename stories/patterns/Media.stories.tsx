@@ -8,8 +8,8 @@ import {
   Placeholder,
   Stack,
   Grid,
-} from "../src";
-export default { title: "Media" };
+} from "../../src";
+export default { title: "Patterns/Content and media", id: "media" };
 
 export function Images() {
   return (
@@ -84,3 +84,7 @@ export function Files() {
     </Stack>
   );
 }
+
+Files.storyName = "File selection";
+
+Images.storyName = "Image loading";

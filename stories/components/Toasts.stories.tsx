@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Toasts" };
+export default { title: "Components/Feedback/Toasts", id: "components-toasts" };
 
 export function ToastProvider() {
   const [open, setOpen] = useState(false);
@@ -157,3 +157,5 @@ export function UseToast() {
     </Iris.Toaster>
   );
 }
+
+UseToast.storyName = "useToast";

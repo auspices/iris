@@ -3,10 +3,10 @@ import { defineGlobalStyles, defineStyles } from "@pandacss/dev";
 export const surface = defineStyles({
   boxSizing: "border-box",
   margin: "0",
-  border: "1px solid var(--iris-ink)",
+  border: "1px solid var(--iris-border)",
   borderRadius: "0",
-  background: "var(--iris-paper)",
-  color: "var(--iris-ink)",
+  background: "var(--iris-background)",
+  color: "var(--iris-primary)",
   font: "400 var(--iris-size)/1.33 var(--iris-font)",
   letterSpacing: "normal",
   WebkitFontSmoothing: "antialiased",
@@ -19,8 +19,8 @@ export const focus = defineStyles({
   position: "relative",
 });
 export const disabled = defineStyles({
-  color: "var(--iris-disabled)",
-  borderColor: "var(--iris-disabled)",
+  color: "var(--iris-tertiary)",
+  borderColor: "var(--iris-tertiary)",
   cursor: "default",
 });
 
@@ -49,7 +49,7 @@ export const base = defineGlobalStyles({
   ".iris-table :is(th,td)": {
     fontWeight: "normal",
     textAlign: "start",
-    border: "1px solid var(--iris-ink)",
+    border: "1px solid var(--iris-border)",
     padding: "var(--iris-py) var(--iris-px)",
   },
   // Keep native table sizing. The sole action covers padding and spanning rows.
@@ -64,7 +64,7 @@ export const base = defineGlobalStyles({
     },
     "&:has(> .iris-table-action:focus-visible)": focus,
     "&:has(> .iris-table-action:hover:not(:disabled))": {
-      background: "var(--iris-subtle)",
+      background: "var(--iris-hint)",
     },
   },
   ".iris-definitions": {
@@ -76,7 +76,7 @@ export const base = defineGlobalStyles({
   ".iris-definitions > :is(dt,dd)": {
     margin: "0",
     padding: "var(--iris-py) var(--iris-px)",
-    border: "solid var(--iris-ink)",
+    border: "solid var(--iris-border)",
     borderWidth: "0 1px 1px 0",
     overflowWrap: "anywhere",
   },
@@ -134,15 +134,15 @@ export const base = defineGlobalStyles({
     textDecoration: "none",
     userSelect: "none",
     appearance: "none",
-    "&:hover:not(:disabled)": { color: "var(--iris-muted)" },
+    "&:hover:not(:disabled)": { color: "var(--iris-secondary)" },
     "&:is([aria-current=page],[aria-pressed=true],[aria-selected=true],[data-state=on])":
       {
         boxShadow: "inset 0 0 0 2px currentColor",
         textDecoration: "underline",
       },
     "&:active:not(:disabled)": {
-      background: "var(--iris-ink)",
-      color: "var(--iris-paper)",
+      background: "var(--iris-primary)",
+      color: "var(--iris-background)",
     },
   },
   ".iris-input": {
@@ -150,7 +150,7 @@ export const base = defineGlobalStyles({
     width: "100%",
     appearance: "none",
     "&:focus": focus,
-    "&::placeholder": { color: "var(--iris-muted)", opacity: "1" },
+    "&::placeholder": { color: "var(--iris-secondary)", opacity: "1" },
     "&:hover::placeholder": { textDecoration: "underline" },
     "&[type=file]::file-selector-button": {
       background: "transparent",
@@ -180,19 +180,27 @@ export const base = defineGlobalStyles({
   ".iris-field .iris-joined[data-direction=horizontal] > .iris-label": {
     flex: "0 0 var(--iris-label-width, 30%)",
   },
-  ".iris-field :is(.iris-hint,.iris-error)": {
-    font: "400 0.875rem/1.33 var(--iris-font)",
-    padding: "0.5rem",
-    color: "var(--iris-muted)",
+  ".iris-validation, .iris-field > :is(.iris-hint,.iris-error)": {
+    ...surface,
+    display: "block",
+    fontSize: "min(0.875rem, var(--iris-size))",
+    padding: "calc(var(--iris-py) / 2) var(--iris-px)",
+    color: "var(--iris-danger)",
+    overflowWrap: "anywhere",
   },
-  ".iris-field .iris-error": { color: "var(--iris-danger)" },
+  ".iris-field > .iris-hint": { color: "var(--iris-secondary)" },
+  // A message can follow the control directly, outside a vertical Joined.
+  ".iris-field > :is(.iris-hint,.iris-error), :not(.iris-joined) > * + .iris-validation":
+    {
+      marginBlockStart: "-1px",
+    },
   ".iris-separator": {
     border: "none",
-    borderBlockStart: "1px solid var(--iris-ink)",
+    borderBlockStart: "1px solid var(--iris-border)",
     "&[data-orientation=vertical]": {
       width: "0",
       borderBlockStart: "none",
-      borderInlineStart: "1px solid var(--iris-ink)",
+      borderInlineStart: "1px solid var(--iris-border)",
       alignSelf: "stretch",
       minHeight: "1em",
     },
@@ -216,10 +224,10 @@ export const base = defineGlobalStyles({
     width: "100%",
     height: "calc(1.33em + 2 * var(--iris-py) + 2px)",
     display: "block",
-    accentColor: "var(--iris-ink)",
-    "&::-webkit-progress-bar": { background: "var(--iris-paper)" },
-    "&::-webkit-progress-value": { background: "var(--iris-ink)" },
-    "&::-moz-progress-bar": { background: "var(--iris-ink)" },
+    accentColor: "var(--iris-primary)",
+    "&::-webkit-progress-bar": { background: "var(--iris-background)" },
+    "&::-webkit-progress-value": { background: "var(--iris-primary)" },
+    "&::-moz-progress-bar": { background: "var(--iris-primary)" },
   },
   ".iris-upload": {
     position: "relative",
@@ -265,7 +273,7 @@ export const base = defineGlobalStyles({
     display: "inline-block",
     minHeight: "1em",
     width: "100%",
-    background: "var(--iris-subtle)",
+    background: "var(--iris-hint)",
     color: "transparent",
   },
 });

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Overlays" };
+export default {
+  title: "Components/Overlays/Popovers and tooltips",
+  id: "components-overlays",
+};
 
 export function Popover() {
   const [width, setWidth] = useState("210");

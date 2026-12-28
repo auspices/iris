@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Menus" };
+export default { title: "Components/Menus/Dropdown", id: "components-menus" };
 
 export function Menu() {
   const [copies, setCopies] = useState(1);

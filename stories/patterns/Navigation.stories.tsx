@@ -6,9 +6,9 @@ import {
   DisclosureTrigger,
   DisclosureContent,
   Pagination,
-} from "../src";
-import { Sections, Questions } from "./examples";
-export default { title: "Navigation" };
+} from "../../src";
+import { Sections, Questions } from "../shared";
+export default { title: "Patterns/Navigation", id: "navigation" };
 export const Tabs = Sections;
 export const Accordion = Questions;
 export function Expand() {
@@ -34,3 +34,7 @@ export function Pages() {
     />
   );
 }
+
+Pages.storyName = "Pagination";
+
+Expand.storyName = "Disclosure";

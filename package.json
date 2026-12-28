@@ -1,11 +1,22 @@
 {
   "name": "@auspices/iris",
   "version": "0.1.0",
-  "description": "Flat, composable controls for React.",
+  "description": "Flat, composable React 19 controls with shared outlines and precompiled CSS.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/auspices/iris.git"
+  },
+  "homepage": "https://github.com/auspices/iris#readme",
+  "bugs": "https://github.com/auspices/iris/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "files": [
     "dist",
-    "COMPONENTS.md"
+    "COMPONENTS.md",
+    "MIGRATION.md"
   ],
   "sideEffects": [
     "*.css"
@@ -21,6 +32,7 @@
     "css": "panda cssgen --outfile styles/iris.css --minify",
     "build": "tsc -p tsconfig.build.json && npm run css && cp styles/iris.css dist/styles.css",
     "check": "tsc --noEmit",
+    "verify": "npm run check && npm test && npm run test:next && npm run build:storybook",
     "prepack": "npm run build",
     "start": "npm run css && storybook dev -p 6007",
     "build:storybook": "npm run css && storybook build",

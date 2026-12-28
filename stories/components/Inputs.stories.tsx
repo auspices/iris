@@ -1,6 +1,6 @@
 import * as Iris from "../../src";
 
-export default { title: "Components/Inputs" };
+export default { title: "Components/Forms/Inputs", id: "components-inputs" };
 
 export function Input() {
   return (

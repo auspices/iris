@@ -14,9 +14,9 @@ import {
   Select,
   Table,
   TextField,
-} from "../src";
+} from "../../src";
 
-export default { title: "Examples" };
+export default { title: "Examples/Inventory table", id: "examples" };
 
 const editions = [
   {
@@ -277,3 +277,5 @@ export function ComplexTable() {
     </Joined>
   );
 }
+
+ComplexTable.storyName = "Inventory table";

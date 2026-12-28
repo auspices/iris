@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Dialogs" };
+export default {
+  title: "Components/Overlays/Dialogs",
+  id: "components-dialogs",
+};
 
 export function Dialog() {
   return (

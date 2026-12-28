@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/ContextMenu" };
+export default {
+  title: "Components/Menus/Context menu",
+  id: "components-contextmenu",
+};
 
 export function ContextMenu() {
   const [pinned, setPinned] = useState(false);

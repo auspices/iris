@@ -5,7 +5,6 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGl
 import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import {
-  Surface,
   ActionLabel,
   ActionList,
   ActionItem,
@@ -19,16 +18,7 @@ import {
   ToolbarToggleGroup,
   ToolbarButton,
   ToolbarLink,
-  NavigationMenu,
-  NavigationTrigger,
-  NavigationContent,
-  NavigationItem,
-  NavigationList,
-  NavigationLink,
   DirectionProvider,
-  HoverCard,
-  HoverCardTrigger,
-  HoverCardContent,
   Menu,
   MenuTrigger,
   MenuContent,
@@ -37,7 +27,6 @@ import {
   MenuSeparator,
   MenuLabel,
   MenuItem,
-  ScrollArea,
   Stack,
   Cell,
   Button,
@@ -46,16 +35,12 @@ import {
   VisuallyHidden,
   IconButton,
   Joined,
-  Split,
-  Code,
-  Tag,
-  Prose,
   PlainButton,
   Portal,
   Slot,
-} from "../src";
+} from "../../src";
 
-export default { title: "Composition" };
+export default { title: "Patterns/Actions", id: "composition" };
 
 export function Panels() {
   const [choice, setChoice] = useState("Print");
@@ -131,63 +116,7 @@ export function Toolbars() {
     </Stack>
   );
 }
-export function SiteNavigation() {
-  return (
-    <NavigationMenu aria-label="Archive">
-      <NavigationList>
-        <NavigationItem>
-          <NavigationTrigger>Works</NavigationTrigger>
-          <NavigationContent>
-            <NavigationLink href="#drawings">Drawings</NavigationLink>
-            <NavigationLink href="#websites">Websites</NavigationLink>
-          </NavigationContent>
-        </NavigationItem>
-        <NavigationItem>
-          <NavigationLink href="#info">Information</NavigationLink>
-        </NavigationItem>
-      </NavigationList>
-    </NavigationMenu>
-  );
-}
-export function Text() {
-  return (
-    <Stack>
-      <Prose>
-        <h2>Untitled (Study)</h2>
-        <p>
-          A drawing from the{" "}
-          <HoverCard>
-            <HoverCardTrigger href="#edition">first edition</HoverCardTrigger>
-            <HoverCardContent>Signed and numbered, 2025</HoverCardContent>
-          </HoverCard>{" "}
-          of 25.
-        </p>
-        <blockquote>Ink on paper</blockquote>
-      </Prose>
-      <Surface theme="dark">
-        <Split>
-          <Cell>File</Cell>
-          <Cell>
-            <Code>Study.svg</Code>
-          </Cell>
-        </Split>
-      </Surface>
-      <Stack direction="horizontal">
-        <Tag label="Drawing" />
-        <Tag label="Print">
-          <a href="#print">Print</a>
-        </Tag>
-      </Stack>
-      <ScrollArea aria-label="Editions" style={{ height: 160 }}>
-        <Joined direction="vertical">
-          {Array.from({ length: 25 }, (_, i) => (
-            <Cell key={i}>Edition {i + 1}</Cell>
-          ))}
-        </Joined>
-      </ScrollArea>
-    </Stack>
-  );
-}
+
 export function Icons() {
   const [icon, setIcon] = useState("");
   const actions = {
@@ -255,3 +184,9 @@ export function Icons() {
     </Stack>
   );
 }
+
+Panels.storyName = "Action lists and menus";
+
+Toolbars.storyName = "Menu bar and toolbar";
+
+Icons.storyName = "Icon buttons";

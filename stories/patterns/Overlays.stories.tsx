@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions } from "./examples";
+import { Actions } from "../shared";
 import {
   Button,
   Cell,
@@ -9,8 +9,8 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   Stack,
-} from "../src";
-export default { title: "Overlays" };
+} from "../../src";
+export default { title: "Patterns/Overlays", id: "overlays" };
 export const Triggers = Actions;
 export function Confirmation() {
   const [removed, setRemoved] = useState(false);
@@ -46,3 +46,5 @@ export function ContextActions() {
     </Stack>
   );
 }
+
+ContextActions.storyName = "Context menu";

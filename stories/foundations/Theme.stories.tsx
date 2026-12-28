@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import * as Iris from "../src";
+import * as Iris from "../../src";
 
-export default { title: "Theme" };
+export default { title: "Foundations/Theme", id: "theme" };
 
 export function Colors() {
   const tokens = {
-    "--iris-ink": "Text, outlines and filled tracks",
-    "--iris-paper": "Backgrounds of cells and panels",
-    "--iris-muted": "Placeholders and secondary text",
-    "--iris-subtle": "Highlighted menu items and file previews",
-    "--iris-disabled": "Disabled controls and neutral toasts",
+    "--iris-primary": "Text, icons and filled tracks",
+    "--iris-secondary": "Placeholders and supporting text",
+    "--iris-tertiary": "Disabled controls and neutral toasts",
+    "--iris-hint": "Highlighted menu items and file previews",
+    "--iris-background": "Backgrounds of cells and panels",
+    "--iris-border": "Outlines and separators",
     "--iris-accent": "Active switches",
     "--iris-focus": "Focus rings and active file selection",
-    "--iris-danger": "Invalid fields and alerts",
-    "--iris-toast-error": "Error toast background",
+    "--iris-danger": "Invalid fields, alerts and error toasts",
   };
   function Palette({ theme }: { theme: "light" | "dark" }) {
     const root = useRef<HTMLDivElement>(null);
@@ -282,7 +282,7 @@ export function FileSelection() {
       <div>
         Select a photo. The filename and keyboard focus ring share{" "}
         <Iris.Code>--iris-focus</Iris.Code>. Tab out of the grid to see the
-        selection switch to <Iris.Code>--iris-subtle</Iris.Code>.
+        selection switch to <Iris.Code>--iris-hint</Iris.Code>.
       </div>
       <Iris.FileGrid
         aria-label="Photos"
@@ -365,3 +365,15 @@ export function OverlayLayers() {
     </Iris.ToastProvider>
   );
 }
+
+TypeAndSpacing.storyName = "Type and spacing";
+
+ControlSizes.storyName = "Control sizes";
+
+FieldWidths.storyName = "Field widths";
+
+FileSelection.storyName = "File selection";
+
+TagColors.storyName = "Tag colors";
+
+OverlayLayers.storyName = "Overlay layers";

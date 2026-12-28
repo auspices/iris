@@ -20,9 +20,9 @@ export const controls = defineGlobalStyles({
     width: "min(1.25em, var(--iris-control))",
     height: "min(1.25em, var(--iris-control))",
     "&:is([data-state=checked],[data-state=indeterminate])": {
-      background: "var(--iris-ink)",
-      color: "var(--iris-paper)",
-      "&:disabled": { background: "var(--iris-disabled)" },
+      background: "var(--iris-primary)",
+      color: "var(--iris-background)",
+      "&:disabled": { background: "var(--iris-tertiary)" },
       "@media (forced-colors:active)": {
         background: "Highlight",
         color: "HighlightText",
@@ -101,7 +101,7 @@ export const controls = defineGlobalStyles({
   ".iris-range": {
     position: "absolute",
     height: "100%",
-    background: "var(--iris-ink)",
+    background: "var(--iris-primary)",
     "&[data-orientation=vertical]": { width: "100%", height: "auto" },
     "@media (forced-colors:active)": {
       background: "Highlight",
@@ -136,7 +136,7 @@ export const controls = defineGlobalStyles({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
-  ".iris-select[data-placeholder]": { color: "var(--iris-muted)" },
+  ".iris-select[data-placeholder]": { color: "var(--iris-secondary)" },
   ".iris-chevron": {
     width: "0.875em",
     height: "0.875em",

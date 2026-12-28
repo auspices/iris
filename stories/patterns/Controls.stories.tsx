@@ -1,10 +1,6 @@
 import { useState, type FormEvent } from "react";
 import {
   Button,
-  ButtonLink,
-  Toggle,
-  ToggleGroup,
-  ToggleItem,
   Input,
   TextField,
   TextArea,
@@ -18,32 +14,10 @@ import {
   Joined,
   Slider,
   Notice,
-} from "../src";
-import { formats } from "./examples";
+} from "../../src";
+import { formats } from "../shared";
 
-export default { title: "Forms" };
-
-export function Buttons() {
-  return (
-    <Stack>
-      <Joined>
-        <Button>Button</Button>
-        <Button disabled>Disabled</Button>
-        <ButtonLink href="#small">Link</ButtonLink>
-      </Joined>
-      <Joined id="small">
-        <Button size="small">Small</Button>
-        <Toggle size="small" defaultPressed>
-          Toggle
-        </Toggle>
-      </Joined>
-      <ToggleGroup type="multiple" aria-label="Style">
-        <ToggleItem value="bold">Bold</ToggleItem>
-        <ToggleItem value="italic">Italic</ToggleItem>
-      </ToggleGroup>
-    </Stack>
-  );
-}
+export default { title: "Patterns/Forms", id: "forms" };
 
 export function Fields() {
   const [query, setQuery] = useState("");
@@ -145,3 +119,9 @@ export function Range() {
     </Stack>
   );
 }
+
+Fields.storyName = "Labels, hints and errors";
+
+Choices.storyName = "Submitting choices";
+
+Range.storyName = "Range sliders";

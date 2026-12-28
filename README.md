@@ -1,12 +1,34 @@
-# @auspices/iris
+# Iris
 
-A flat, outlined React 19 design system. The library ships ESM, TypeScript declarations and one stylesheet compiled with Panda. Radix supplies the interactive behavior. There is no styling runtime, provider, CSS registry or reset to install.
+Iris is a React 19 design system for building flat, outlined interfaces. Use `Joined` to share a single border between controls, rows and grids. Use `Stack` when you want space between them.
 
-## Run locally
+[Migration from Eos](MIGRATION.md) · [Component reference](COMPONENTS.md) · [Next.js](#nextjs-and-react-server-components) · [Storybook](#explore-storybook)
 
-Use Node 24 and npm. Run `npm ci` and `npm start` in this directory. Open [Storybook](http://localhost:6007/?path=/story/iris--overview), the [size comparison](http://localhost:6007/?path=/story/iris-sizing--scale), [archive layout](http://localhost:6007/?path=/story/iris-sizing--archive) or [plotter](http://localhost:6007/?path=/story/iris--plotter).
+## Install
 
-Run `npm run build` then `npm pack` for a local installable tarball. Install the tarball in a consuming app with `npm install /path/to/auspices-iris-0.1.0.tgz`.
+Use React and React DOM 19. Once the first release is available on npm, install the package with the command below. For an unreleased checkout, use the [local tarball](#explore-storybook).
+
+```sh
+npm install @auspices/iris
+```
+
+Import the stylesheet once at the application entry point. Iris ships ES modules, TypeScript declarations and a single CSS file compiled with Panda. Radix handles interactions. Your app needs no Panda configuration, CSS registry or global theme provider.
+
+```tsx
+import "@auspices/iris/styles.css"
+import { Button, Joined, TextField } from "@auspices/iris"
+
+export function Search() {
+  return (
+    <form method="get">
+      <Joined size="small">
+        <TextField label="Search" type="search" name="q" />
+        <Button type="submit">Find</Button>
+      </Joined>
+    </form>
+  )
+}
+```
 
 ## Next.js and React Server Components
 
@@ -68,17 +90,19 @@ Set `size` on individual controls, `Joined`, `Stack` or `Grid`. Descendants inhe
 | medium | 14px | 16px | 8 × 16px | Iris default |
 | large | 16px | 18px | 12 × 24px | Eos default |
 
-Values above assume a 16px root. Sizes use rem and respect the host page. Leave `data-iris-theme` unset for system colors, or set it on `html` to `light` or `dark`. Override `--iris-ink`, `--iris-paper`, `--iris-accent`, `--iris-font` or `--iris-z-index` in application CSS. Iris styles live in the `iris` cascade layer. Host styles outside a layer take precedence.
+Values above assume a 16px root. Sizes use rem and respect the host page. Leave `data-iris-theme` unset for system colors, or set it on `html` to `light` or `dark`. Override `--iris-primary`, `--iris-background`, `--iris-accent`, `--iris-font` or `--iris-z-index` in application CSS. Iris styles live in the `iris` cascade layer. Host styles outside a layer take precedence.
 
 ### Theme tokens
 
-The **Theme** stories explain the Iris CSS variables. Compare [light and dark colors](http://localhost:6007/?path=/story/theme--colors), try [tag colors](http://localhost:6007/?path=/story/theme--tag-colors), change [type and spacing](http://localhost:6007/?path=/story/theme--type-and-spacing), and inspect [control sizes](http://localhost:6007/?path=/story/theme--control-sizes). Try local overrides for [field widths](http://localhost:6007/?path=/story/theme--field-widths), then set [overlay layers](http://localhost:6007/?path=/story/theme--overlay-layers) on the document to include portals.
+The **Foundations → Theme** stories explain the Iris CSS variables. Compare [light and dark colors](http://localhost:6007/?path=/story/theme--colors), try [tag colors](http://localhost:6007/?path=/story/theme--tag-colors), change [type and spacing](http://localhost:6007/?path=/story/theme--type-and-spacing), and inspect [control sizes](http://localhost:6007/?path=/story/theme--control-sizes). Try local overrides for [field widths](http://localhost:6007/?path=/story/theme--field-widths), then set [overlay layers](http://localhost:6007/?path=/story/theme--overlay-layers) on the document to include portals.
 
-Active switches use the original Eos `--iris-accent` (#6fdd00 in light mode and #23cf00 in dark mode). Focus rings and active [file selection](http://localhost:6007/?path=/story/theme--file-selection) use `--iris-focus` (#0063d9) in both themes. Selected filenames return to `--iris-subtle` when the grid loses focus.
+Use `--iris-primary` for text, `--iris-secondary` for supporting text, `--iris-tertiary` for disabled controls and `--iris-hint` for highlights. Outlines use `--iris-border`, which defaults to the primary color. Invalid fields, alerts and error toasts share `--iris-danger`.
+
+Active switches use the original Eos `--iris-accent` (#6fdd00 in light mode and #23cf00 in dark mode). Focus rings and active [file selection](http://localhost:6007/?path=/story/theme--file-selection) use `--iris-focus` (#0063d9) in both themes. Selected filenames return to `--iris-hint` when the grid loses focus.
 
 ### Tags
 
-Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for categories and metadata. The text determines a stable background color. For a link, supply the category as `label`. Use `tone="neutral"` for the former Badge use case. It follows `--iris-ink` and `--iris-subtle` in either theme.
+Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for categories and metadata. The text determines a stable background color. For a link, supply the category as `label`. Use `tone="neutral"` for the former Badge use case. It follows `--iris-primary` and `--iris-hint` in either theme.
 
 ```tsx
 <Tag>Drawing</Tag>
@@ -86,11 +110,22 @@ Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for catego
 <Tag label="Print"><a href="/prints">Print</a></Tag>
 ```
 
+## Explore Storybook
+
+Use Node 24 and npm. Run `npm ci` and `npm start` in this directory to open [Storybook](http://localhost:6007/?path=/story/iris--overview).
+
+- **Foundations** introduces Iris, compares [sizes](http://localhost:6007/?path=/story/iris-sizing--scale) and explains [theme tokens](http://localhost:6007/?path=/story/theme--colors).
+- **Components** has a working example for each export, including the parts of compound controls.
+- **Patterns** shows how controls work together, from [joined grids](http://localhost:6007/?path=/story/layout-joined--dimensions-form) to [form validation](http://localhost:6007/?path=/story/forms-editing--validation).
+- **Examples** includes the [archive](http://localhost:6007/?path=/story/iris-sizing--archive), [inventory table](http://localhost:6007/?path=/story/examples--complex-table), [plotter](http://localhost:6007/?path=/story/iris--plotter) and [Gaea workflows](http://localhost:6007/?path=/story/examples-gaea--collections).
+
+Run `npm pack` for a local installable tarball. Install the tarball in a consuming app with `npm install /path/to/auspices-iris-0.1.0.tgz`.
+
 ## Component guide
 
 Open **Components** in Storybook to find a live example for each export. Select **Code** below the preview to copy the TSX with its imports. On narrow screens open the addon panel at the top right, then select **Code**. Compound parts appear in their working parent. For example, [DialogClose](http://localhost:6007/?path=/story/components-dialogs--dialog-close) includes a trigger, title and action.
 
-See [the full Eos migration and Radix inventory](COMPONENTS.md) for the public names. See [stories](stories) for examples. Use `Joined` to share borders, `Stack` to space elements, and `Split` for a two-column row. Components accept native props and CSS overrides. The archive example uses `Table` and `DefinitionList` with semantic children.
+See the [Eos migration guide](MIGRATION.md), [component map](COMPONENTS.md) and [story source](stories). Use `Joined` to share borders, `Stack` to space elements, and `Split` for a two-column row. Components accept native props and CSS overrides. The archive example uses `Table` and `DefinitionList` with semantic children.
 
 Sliders and progress fill the cell edge to edge. Use `<Slider label="Opacity" value={[opacity]} readout={opacity + "%"} onValueChange={([v]) => setOpacity(v)} />` for a labeled slider. `UploadProgress` displays a label and percentage. Menu panels default to small, with explicit size overrides available.
 
@@ -130,7 +165,7 @@ The [edition inventory](http://localhost:6007/?path=/story/examples--complex-tab
 
 ### Gaea examples
 
-These [interactive stories](stories/Gaea.stories.tsx) use local state. They illustrate how to compose Iris for Gaea without a backend. Gaea currently runs React 18 and Eos 5. Iris requires React 19.
+These [interactive stories](stories/examples/Gaea.stories.tsx) use local state. They illustrate how to compose Iris for Gaea without a backend. Gaea currently runs React 18 and Eos 5. Iris requires React 19.
 
 | Example | Pattern |
 | --- | --- |
@@ -190,6 +225,8 @@ export function Save({ save }: { save: () => Promise<void> }) {
 - The underlying Toast components are also exported for custom layouts. F8 moves focus to the viewport. Radix handles announcements, swipe dismissal, Escape and pause on hover or focus.
 
 ## Development
+
+Run `npm run verify` for all checks before a release. See [Publishing](PUBLISHING.md) for first-time npm setup and subsequent releases.
 
 - `npm run check` type-checks source, Panda styles, stories and tests.
 - `npm run css` regenerates CSS after style changes. For continuous updates use `npm run css -- --watch` alongside Storybook.

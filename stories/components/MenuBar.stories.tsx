@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/MenuBar" };
+export default { title: "Components/Menus/Menu bar", id: "components-menubar" };
 
 export function MenuBar() {
   return (

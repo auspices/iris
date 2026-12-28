@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Tabs" };
+export default { title: "Components/Navigation/Tabs", id: "components-tabs" };
 
 export function Tabs() {
   const [tab, setTab] = useState("details");

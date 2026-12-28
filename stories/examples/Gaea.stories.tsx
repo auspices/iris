@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import * as Iris from "../src";
+import * as Iris from "../../src";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
@@ -695,7 +695,7 @@ export function AddContent() {
             style={{
               minHeight: 140,
               justifyContent: "center",
-              background: dragging ? "var(--iris-subtle)" : undefined,
+              background: dragging ? "var(--iris-hint)" : undefined,
             }}
           >
             {dragging ? "drop to add" : "drop files here"}
@@ -957,3 +957,9 @@ export function CollectionSettings() {
     </Iris.Stack>
   );
 }
+
+CollectionGrid.storyName = "Collection grid";
+Locus.storyName = "Locus command palette";
+AddContent.storyName = "Add content";
+ContentEditor.storyName = "Content editor";
+CollectionSettings.storyName = "Collection settings";

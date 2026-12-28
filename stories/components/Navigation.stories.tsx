@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Navigation" };
+export default {
+  title: "Components/Navigation/Links and pagination",
+  id: "components-navigation",
+};
 
 export function NavigationMenu() {
   return (

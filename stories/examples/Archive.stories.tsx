@@ -1,39 +1,14 @@
 import {
   Stack,
   Joined,
-  Button,
   ButtonLink,
-  Input,
   Cell,
-  Select,
   Table,
   DefinitionList,
   TextField,
-} from "../src";
-import { formats } from "./examples";
-export default { title: "Iris/Sizing" };
+} from "../../src";
 
-export function Scale() {
-  return (
-    <Stack gap="large">
-      {(["xsmall", "small", "medium", "large"] as const).map((size) => (
-        <Joined key={size} size={size} direction="vertical">
-          <Cell>{size}</Cell>
-          <Joined direction="responsive">
-            <Input aria-label={size + " title"} placeholder="Untitled" />
-            <Select
-              size={size}
-              aria-label={size + " format"}
-              defaultValue="svg"
-              options={formats}
-            />
-            <Button>Export</Button>
-          </Joined>
-        </Joined>
-      ))}
-    </Stack>
-  );
-}
+export default { title: "Examples/Archive", id: "iris-sizing" };
 
 export function Archive() {
   return (

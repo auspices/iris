@@ -225,6 +225,42 @@ test("field labels and error messages identify the input", async ({ page }) => {
     "Enter a complete email address.",
   );
   await expect(email).toHaveAttribute("aria-invalid", "true");
+  const field = (await email.boundingBox())!;
+  const error = (await page.getByRole("alert").boundingBox())!;
+  expect(error.y).toBe(field.y + field.height - 1);
+  expect(error.x + error.width).toBe(field.x + field.width);
+});
+
+test("validation shares borders with the field and submit action until corrected", async ({
+  page,
+}) => {
+  await story(page, "components-forms--form");
+  const input = page.getByRole("textbox", { name: "Email" });
+  const submit = page.getByRole("button", { name: "Subscribe" });
+  await submit.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleDescription("Enter an email address.");
+  for (const width of [1200, 320]) {
+    await page.setViewportSize({ width, height: 620 });
+    const field = (await input.boundingBox())!;
+    const message = (await page
+      .getByText("Enter an email address.")
+      .boundingBox())!;
+    const button = (await submit.boundingBox())!;
+    expect(message.x).toBe(button.x);
+    expect(message.width).toBe(button.width);
+    expect(message.y).toBe(field.y + field.height - 1);
+    expect(button.y).toBe(message.y + message.height - 1);
+  }
+  await input.fill("studio@");
+  await input.press("Enter");
+  await expect(input).toHaveAccessibleDescription("Use a complete address.");
+  await input.fill("studio@example.com");
+  await input.press("Enter");
+  await expect(page.locator(".iris-validation")).toHaveCount(0);
+  await expect(page.locator("output")).toHaveText(
+    "Subscribed studio@example.com",
+  );
 });
 
 test("dialog traps focus, closes on Escape and restores focus", async ({
@@ -298,6 +334,28 @@ test("plotter sliders change the exported drawing", async ({ page }) => {
     .getByRole("link", { name: "Save SVG" })
     .getAttribute("href");
   expect(decodeURIComponent(svg!).match(/<ellipse/g)).toHaveLength(49);
+});
+
+test("the catalog opens on Overview and keeps documented story links working", async ({
+  request,
+}) => {
+  const { entries } = await (await request.get("/index.json")).json();
+  const stories = Object.values<{ title: string; id: string }>(entries);
+  expect(stories[0].id).toBe("iris--overview");
+  const groups = stories.map(({ title }) => title.split("/")[0]);
+  expect([...new Set(groups)]).toEqual([
+    "Foundations",
+    "Components",
+    "Patterns",
+    "Examples",
+  ]);
+  for (const file of ["README.md", "COMPONENTS.md"]) {
+    for (const [, id] of readFileSync(file, "utf8").matchAll(
+      /\?path=\/story\/([\w-]+)/g,
+    )) {
+      expect(entries[id], file + " links to " + id).toBeDefined();
+    }
+  }
 });
 
 test("every public component and hook has an individual example", async ({
@@ -619,9 +677,7 @@ test("editing controls clear and refocus, reveal, accept a code and toggle multi
   await expect(page.locator("output")).toHaveText("svg, png");
 });
 
-test("files and controls inherit the same focus token", async ({
-  page,
-}) => {
+test("files and controls inherit the same focus token", async ({ page }) => {
   await story(page, "theme--file-selection");
   const selected = page.getByRole("button", { name: "Photo 42.jpg" });
   const name = selected.locator(".iris-file-name");
@@ -689,6 +745,7 @@ test("file grid supports keyboard multi-selection", async ({ page }) => {
   await page.getByRole("button", { name: /Study 1/ }).press("Space");
   await expect(page.locator("output")).toHaveText("2 selected");
   await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: /Study 2/ })).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page.locator("output")).toHaveText("3 selected");
   await page.getByRole("button", { name: "Clear selection" }).click();

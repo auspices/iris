@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Forms" };
+export default { title: "Components/Forms/Validation", id: "components-forms" };
 
 export function Form() {
   const [saved, setSaved] = useState("");
@@ -27,6 +27,9 @@ export function Form() {
           </Iris.Joined>
           <Iris.FormMessage match="valueMissing">
             Enter an email address.
+          </Iris.FormMessage>
+          <Iris.FormMessage match="typeMismatch">
+            Use a complete address.
           </Iris.FormMessage>
         </Iris.FormField>
         <Iris.FormSubmit asChild>

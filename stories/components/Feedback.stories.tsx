@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Feedback" };
+export default {
+  title: "Components/Feedback/Status",
+  id: "components-feedback",
+};
 
 export function Notice() {
   return (

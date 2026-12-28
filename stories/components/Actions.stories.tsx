@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Actions" };
+export default {
+  title: "Components/Actions/Buttons and toggles",
+  id: "components-actions",
+};
 
 export function Button() {
   const [count, setCount] = useState(0);

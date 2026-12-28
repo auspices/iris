@@ -1,6 +1,6 @@
 # Component guide
 
-Iris keeps the shared outlines and the original small and large scales. The APIs are new. For paired interactive examples, open [Storybook](http://localhost:6007/?path=/story/iris--overview).
+Start with [Migrating from Eos](MIGRATION.md) for installation, examples and behavior changes. For interactive examples, open [Storybook](http://localhost:6007/?path=/story/iris--overview).
 
 ## Eos migration
 

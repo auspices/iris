@@ -7,9 +7,9 @@ import {
   Truncate,
   Separator,
   Input,
-} from "../src";
+} from "../../src";
 
-export default { title: "Layout" };
+export default { title: "Patterns/Layout", id: "layout" };
 export function SharedBorders() {
   return (
     <Joined direction="vertical">
@@ -58,3 +58,7 @@ export function ResponsiveGrid() {
     </Grid>
   );
 }
+
+SharedBorders.storyName = "Shared borders";
+
+ResponsiveGrid.storyName = "Responsive grid";

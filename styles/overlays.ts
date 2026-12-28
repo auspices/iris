@@ -27,8 +27,8 @@ export const overlays = defineGlobalStyles({
     display: "flex",
     boxSizing: "border-box",
     font: "400 var(--iris-size)/1.333333 var(--iris-font)",
-    background: "var(--iris-disabled)",
-    color: "var(--iris-ink)",
+    background: "var(--iris-tertiary)",
+    color: "var(--iris-primary)",
     borderRadius: "4px",
     gap: "8px",
     padding: "4px 8px",
@@ -36,13 +36,13 @@ export const overlays = defineGlobalStyles({
     "&:focus-visible": {
       outline: "2px solid var(--iris-focus)",
       outlineOffset: "-2px",
-      boxShadow: "inset 0 0 0 3px var(--iris-paper)",
+      boxShadow: "inset 0 0 0 3px var(--iris-background)",
     },
     alignItems: "center",
     touchAction: "pan-y",
     "&[data-tone=error]": {
-      background: "var(--iris-toast-error)",
-      color: "white",
+      background: "var(--iris-danger)",
+      color: "var(--iris-background)",
     },
     "&[data-swipe=move]": {
       transform: "translateX(var(--radix-toast-swipe-move-x))",
@@ -56,7 +56,7 @@ export const overlays = defineGlobalStyles({
     "& > button": {
       flexShrink: "0",
       justifyContent: "center",
-      "&:focus-visible": { boxShadow: "0 0 0 1px var(--iris-paper)" },
+      "&:focus-visible": { boxShadow: "0 0 0 1px var(--iris-background)" },
     },
   },
   ".iris-toast-action": { textDecoration: "underline" },
@@ -85,7 +85,7 @@ export const overlays = defineGlobalStyles({
   ".iris-menu, .iris-options, .iris-pane": {
     border: "none",
     borderRadius: "4px",
-    boxShadow: "0 0 4px var(--iris-disabled)",
+    boxShadow: "0 0 4px var(--iris-tertiary)",
     padding: "2px",
     "@media (forced-colors:active)": { border: "1px solid CanvasText" },
   },
@@ -119,10 +119,10 @@ export const overlays = defineGlobalStyles({
       outline: "2px solid var(--iris-focus)",
       outlineOffset: "-2px",
     },
-    "&[data-disabled]": { color: "var(--iris-disabled)", cursor: "default" },
+    "&[data-disabled]": { color: "var(--iris-tertiary)", cursor: "default" },
     "&:is([data-highlighted],[data-state=open])": {
-      color: "var(--iris-ink)",
-      background: "var(--iris-subtle)",
+      color: "var(--iris-primary)",
+      background: "var(--iris-hint)",
       "@media (forced-colors: active)": {
         outline: "2px solid Highlight",
         outlineOffset: "-2px",
@@ -132,7 +132,7 @@ export const overlays = defineGlobalStyles({
   ".iris-overlay": {
     position: "fixed",
     inset: "0",
-    background: "color-mix(in srgb, var(--iris-paper) 75%, transparent)",
+    background: "color-mix(in srgb, var(--iris-background) 75%, transparent)",
     zIndex: "var(--iris-z-index, 1000)",
   },
   ".iris-dialog": {
@@ -161,7 +161,7 @@ export const overlays = defineGlobalStyles({
     fontSize: "0.875rem",
     padding: "0.25rem 0.75rem",
     borderRadius: "4px",
-    color: "var(--iris-paper)",
-    background: "var(--iris-ink)",
+    color: "var(--iris-background)",
+    background: "var(--iris-primary)",
   },
 });

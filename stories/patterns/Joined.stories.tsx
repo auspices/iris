@@ -1,7 +1,7 @@
 import { useState } from "react";
-import * as Iris from "../src";
+import * as Iris from "../../src";
 
-export default { title: "Layout/Joined" };
+export default { title: "Patterns/Joined grids", id: "layout-joined" };
 
 export function DimensionsForm() {
   const [width, setWidth] = useState("210");
@@ -185,3 +185,11 @@ export function ContactSheet() {
     </Iris.Joined>
   );
 }
+
+DimensionsForm.storyName = "Dimensions form";
+
+ControlPanel.storyName = "Control panel";
+
+ResponsiveEdition.storyName = "Responsive edition";
+
+ContactSheet.storyName = "Contact sheet";

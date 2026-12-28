@@ -6,8 +6,8 @@ const buttonSize = "calc(1.33em + 2 * var(--iris-py) + 2px)";
 export const content = defineGlobalStyles({
   ".iris-surface": {
     font: "400 var(--iris-size)/1.33 var(--iris-font)",
-    color: "var(--iris-ink)",
-    background: "var(--iris-paper)",
+    color: "var(--iris-primary)",
+    background: "var(--iris-background)",
     WebkitFontSmoothing: "antialiased",
   },
   ".iris-box": { boxSizing: "border-box", minWidth: "0" },
@@ -23,13 +23,13 @@ export const content = defineGlobalStyles({
     display: "grid",
     placeItems: "center",
     overflow: "hidden",
-    border: "1px solid",
-    color: "var(--iris-ink)",
+    border: "1px solid var(--iris-border)",
+    color: "var(--iris-primary)",
     "& > svg": { position: "absolute", inset: "0", pointerEvents: "none" },
   },
   ".iris-prose": {
     font: "400 var(--iris-size)/1.5 var(--iris-font)",
-    color: "var(--iris-ink)",
+    color: "var(--iris-primary)",
     overflowWrap: "anywhere",
     "& :is(h1,h2,h3,h4,p,ul,ol,blockquote,pre)": {
       margin: "1rem 0",
@@ -38,10 +38,14 @@ export const content = defineGlobalStyles({
     "& > :first-child": { marginTop: "0" },
     "& > :last-child": { marginBottom: "0" },
     "& blockquote": {
-      borderInlineStart: "2px solid",
+      borderInlineStart: "2px solid var(--iris-border)",
       paddingInlineStart: "1rem",
     },
-    "& pre": { border: "1px solid", padding: "1rem", overflowX: "auto" },
+    "& pre": {
+      border: "1px solid var(--iris-border)",
+      padding: "1rem",
+      overflowX: "auto",
+    },
     "& a": { color: "inherit", textDecoration: "underline" },
   },
   ".iris-code,.iris-prose :is(pre,code)": {
@@ -57,8 +61,8 @@ export const content = defineGlobalStyles({
     overflowWrap: "anywhere",
     padding: "0.125rem 0.375rem",
     borderRadius: "3px",
-    background: "var(--iris-subtle)",
-    color: "var(--iris-ink)",
+    background: "var(--iris-hint)",
+    color: "var(--iris-primary)",
     "& a": { color: "inherit", textUnderlineOffset: "0.15em" },
     "&:focus-within": {
       outline: "2px solid var(--iris-focus)",
@@ -108,8 +112,8 @@ export const content = defineGlobalStyles({
   },
   ".iris-banner": {
     justifyContent: "space-between",
-    background: "var(--iris-ink)",
-    color: "var(--iris-paper)",
+    background: "var(--iris-primary)",
+    color: "var(--iris-background)",
   },
   ".iris-clearable": {
     flex: "1 1 0%",
@@ -128,8 +132,8 @@ export const content = defineGlobalStyles({
       width: "var(--iris-clear-size)",
       height: "var(--iris-clear-size)",
       borderRadius: "50%",
-      background: "var(--iris-subtle)",
-      color: "var(--iris-muted)",
+      background: "var(--iris-hint)",
+      color: "var(--iris-secondary)",
       justifyContent: "center",
       "&::before, &::after": {
         content: '""',
@@ -141,8 +145,8 @@ export const content = defineGlobalStyles({
       },
       "&::after": { transform: "rotate(-45deg)" },
       "&:is(:hover,:focus-visible):not(:disabled)": {
-        background: "var(--iris-disabled)",
-        color: "var(--iris-ink)",
+        background: "var(--iris-tertiary)",
+        color: "var(--iris-primary)",
       },
     },
   },
@@ -166,13 +170,9 @@ export const content = defineGlobalStyles({
     justifyContent: "center",
     width: "calc(1.33em + 2 * var(--iris-py) - 4px)",
     fontSize: "var(--iris-size)",
-    color: "var(--iris-muted)",
-    "&:is(:hover,:focus-visible)": { color: "var(--iris-ink)" },
+    color: "var(--iris-secondary)",
+    "&:is(:hover,:focus-visible)": { color: "var(--iris-primary)" },
     "&:focus-visible": { position: "absolute" },
-  },
-  ".iris-validation": {
-    color: "var(--iris-danger)",
-    font: "400 0.875rem/1.4 var(--iris-font)",
   },
   ".iris-otp .iris-input": {
     width: "min(2.5em,14%)",
@@ -227,7 +227,7 @@ export const content = defineGlobalStyles({
     padding: "2px",
     gap: "2px",
     font: "400 0.75rem/1.5 var(--iris-font)",
-    color: "var(--iris-ink)",
+    color: "var(--iris-primary)",
     overflowWrap: "anywhere",
     textAlign: "center",
     userSelect: "none",
@@ -238,7 +238,7 @@ export const content = defineGlobalStyles({
     },
     "&:is([aria-pressed=true],:focus:not([aria-pressed])) :is(.iris-file-preview,.iris-file-name)":
       {
-        background: "var(--iris-subtle)",
+        background: "var(--iris-hint)",
       },
   },
   ".iris-file-preview": {
@@ -275,7 +275,7 @@ export const content = defineGlobalStyles({
       },
     },
   ".iris-meta": {
-    color: "var(--iris-muted)",
+    color: "var(--iris-secondary)",
     maxWidth: "80%",
     lineHeight: "1.33",
   },
@@ -283,7 +283,7 @@ export const content = defineGlobalStyles({
     overflow: "hidden",
     maxWidth: "100%",
     boxSizing: "border-box",
-    border: "1px solid var(--iris-ink)",
+    border: "1px solid var(--iris-border)",
   },
   ".iris-viewport": {
     height: "100%",
@@ -308,14 +308,14 @@ export const content = defineGlobalStyles({
     touchAction: "none",
     userSelect: "none",
     padding: "2px",
-    background: "var(--iris-subtle)",
+    background: "var(--iris-hint)",
     "&[data-orientation=vertical]": { width: "6px" },
     "&[data-orientation=horizontal]": {
       height: "6px",
       flexDirection: "column",
     },
   },
-  ".iris-scroll-thumb": { background: "var(--iris-ink)", flex: "1" },
+  ".iris-scroll-thumb": { background: "var(--iris-primary)", flex: "1" },
   ".iris-actions": {
     display: "flex",
     flexDirection: "column",
@@ -328,18 +328,18 @@ export const content = defineGlobalStyles({
     color: "inherit",
     textDecoration: "none",
     "&:is(:hover,:focus-visible):not(:disabled)": {
-      background: "var(--iris-subtle)",
+      background: "var(--iris-hint)",
       outlineOffset: "-2px",
     },
   },
   ".iris-menu-label": {
-    color: "var(--iris-muted)",
+    color: "var(--iris-secondary)",
     padding: "0.25rem 0.625rem",
   },
   ".iris-menu-separator": {
     margin: "0.25rem",
     height: "1px",
-    background: "var(--iris-subtle)",
+    background: "var(--iris-hint)",
   },
   ".iris-pane.iris-hovercard": {
     padding: "0.75rem",

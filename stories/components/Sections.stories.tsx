@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Sections" };
+export default {
+  title: "Components/Navigation/Accordion and disclosure",
+  id: "components-sections",
+};
 
 export function Accordion() {
   return (

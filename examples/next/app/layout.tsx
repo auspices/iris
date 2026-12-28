@@ -7,8 +7,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en" data-iris-size="small">
       <body
         style={{
-          color: "var(--iris-ink)",
-          background: "var(--iris-paper)",
+          color: "var(--iris-primary)",
+          background: "var(--iris-background)",
           fontFamily: "var(--iris-font)",
           margin: "clamp(12px,3vw,24px)",
         }}

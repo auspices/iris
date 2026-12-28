@@ -18,9 +18,9 @@ import {
   ToastClose,
   ToastViewport,
   Button,
-} from "../src";
+} from "../../src";
 import { useState } from "react";
-export default { title: "Feedback" };
+export default { title: "Patterns/Feedback", id: "feedback" };
 export function Loading() {
   return (
     <Stack>
@@ -133,3 +133,11 @@ export function Status() {
     </Stack>
   );
 }
+
+Messages.storyName = "Notices";
+
+Notification.storyName = "Single toast";
+
+ToastQueue.storyName = "Toast queue";
+
+Status.storyName = "Banners and uploads";

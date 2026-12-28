@@ -1,7 +1,7 @@
 body.sb-show-main {
   margin: 0;
-  background: var(--iris-paper);
-  color: var(--iris-ink);
+  background: var(--iris-background);
+  color: var(--iris-primary);
   font: 400 var(--iris-size)/1.33 var(--iris-font);
   -webkit-font-smoothing: antialiased;
 }
@@ -33,7 +33,7 @@ body.sb-show-main {
   font:
     400 0.8125rem/1.4 ui-monospace,
     monospace;
-  color: var(--iris-muted);
+  color: var(--iris-secondary);
   letter-spacing: normal;
   margin-inline-start: 0.5rem;
   align-self: end;
@@ -50,14 +50,14 @@ body.sb-show-main {
 .specimens h2 {
   display: flex;
   justify-content: space-between;
-  color: var(--iris-ink);
+  color: var(--iris-primary);
   font:
     400 0.875rem/1.33 ui-monospace,
     monospace;
   margin: 0 0 1rem;
 }
 .specimens h2 span {
-  color: var(--iris-muted);
+  color: var(--iris-secondary);
 }
 .choices {
   display: flex;
@@ -142,7 +142,7 @@ body.sb-show-main {
   text-align: start;
 }
 .gaea-row small {
-  color: var(--iris-muted);
+  color: var(--iris-secondary);
   margin-inline-start: auto;
   white-space: nowrap;
 }

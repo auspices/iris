@@ -1,7 +1,10 @@
 import { useState } from "react";
 import * as Iris from "../../src";
 
-export default { title: "Components/Toolbar" };
+export default {
+  title: "Components/Actions/Toolbar",
+  id: "components-toolbar",
+};
 
 export function Toolbar() {
   return (
