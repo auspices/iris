@@ -4,7 +4,7 @@
 
 ## Shipping a change
 
-1. For a new patch, run `npm version patch --no-git-tag-version` and `npm --prefix examples/next install --package-lock-only --ignore-scripts`. Commit `package.json` and both lockfiles. Choose a minor or major version when appropriate. Leave the version unchanged to skip a release if it is already on npm.
+1. From the repository root, run `npm version patch --no-git-tag-version` and `npm --prefix examples/next install . --package-lock-only --ignore-scripts`. The dot points to the local Iris package. Commit `package.json` and both lockfiles. Choose a minor or major version when appropriate. Leave the version unchanged to skip a release if it is already on npm.
 2. Merge the PR after checks pass. The workflow verifies the commit on `main`, packs Iris and runs an npm dry run. Each push to `main` enters the same queue, including direct pushes.
 3. For an unpublished stable version above npm's `latest`, the publish job sends the verified tarball to npm using trusted publishing. After npm succeeds, a separate job creates a matching `vX.Y.Z` tag and GitHub release with generated notes at the verified commit.
 
