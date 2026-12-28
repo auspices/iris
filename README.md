@@ -282,7 +282,7 @@ export function Save({ save }: { save: () => Promise<void> }) {
 
 ## Development
 
-Run `npm run verify` for all checks before a release. See [Publishing](PUBLISHING.md) for first-time npm setup and subsequent releases.
+Run `npm run verify` for all checks. Merging a new stable package version into `main` automatically publishes it to npm and creates a GitHub release after checks pass. See [Publishing](PUBLISHING.md).
 
 - `npm run check` type-checks source, Panda styles, stories and tests.
 - `npm run css` regenerates CSS after style changes. For continuous updates use `npm run css -- --watch` alongside Storybook.

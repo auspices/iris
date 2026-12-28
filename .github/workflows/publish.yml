@@ -4,8 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
-  release:
-    types: [published]
+
+# Keep merges in order, including the registry check and both release steps.
+# Pull requests get independent runs and never enter the release queue.
+concurrency:
+  group: iris-${{ github.event_name == 'push' && 'main' || github.run_id }}
+  queue: max
 
 permissions:
   contents: read
@@ -17,6 +21,8 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,26 +34,52 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             examples/next/package-lock.json
-      - name: Match release tag to package version
-        if: github.event_name == 'release'
-        run: |
-          version=$(node -p "require('./package.json').version")
-          test "$GITHUB_REF_NAME" = "v$version"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
       - run: npm pack
       - run: npm publish --dry-run --access public ./auspices-iris-*.tgz
+      - name: Check for a new stable Iris version
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'auspices/iris'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er 'select(.name == "@auspices/iris") | .version' package.json)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Skipping prerelease $version"
+            exit 0
+          fi
+
+          # A failed registry request must fail the run, never imply a new version.
+          registry=$(npm view @auspices/iris versions dist-tags --json --prefer-online)
+          latest=$(jq -er 'select(.versions | type == "array") | ."dist-tags".latest' <<< "$registry")
+          if jq -e --arg v "$version" '.versions | index($v) != null' <<< "$registry"; then
+            echo "Iris $version is already published"
+            exit 0
+          fi
+          if ! printf '%s\n' "$latest" "$version" | sort -V -u -C; then
+            echo "::error::Refusing to replace npm latest $latest with $version"
+            exit 1
+          fi
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version")
+          if ! jq -e --arg tag "refs/tags/v$version" --arg sha "$GITHUB_SHA" \
+            'all(.[]; .ref != $tag or .object.sha == $sha)' <<< "$tags"; then
+            echo "::error::Tag v$version already points to another commit"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'release'
+        if: steps.release.outputs.version != ''
         with:
           name: iris
-          path: auspices-iris-*.tgz
+          path: auspices-iris-${{ steps.release.outputs.version }}.tgz
           if-no-files-found: error
 
   publish:
     needs: verify
-    if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'auspices/iris'
+    if: needs.verify.outputs.version != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'auspices/iris'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -61,3 +93,17 @@ jobs:
         with:
           name: iris
       - run: npm publish --access public ./auspices-iris-*.tgz
+
+  release:
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the published commit and create release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Iris $VERSION" --generate-notes
