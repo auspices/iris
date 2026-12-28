@@ -80,6 +80,30 @@ export const base = defineGlobalStyles({
     borderWidth: "0 1px 1px 0",
     overflowWrap: "anywhere",
   },
+  ".iris-definition-rows": {
+    margin: "0",
+    padding: "0",
+    overflowWrap: "anywhere",
+    "& > .iris-joined > dt": { maxWidth: "45%", flexShrink: "0" },
+    "& > .iris-joined > dd": {
+      flex: "1 1 auto",
+      display: "block",
+      alignContent: "center",
+      // A nested list or a single outlined control supplies its own border.
+      "&:has(> :is(.iris-joined,.iris-cell,.iris-definitions):only-child)": {
+        display: "grid",
+        gridTemplateColumns: "minmax(0,1fr)",
+        alignContent: "stretch",
+        alignItems: "stretch",
+        padding: "0",
+        border: "0",
+      },
+      "& > a.iris-button:only-child": {
+        justifyContent: "start",
+        textAlign: "start",
+      },
+    },
+  },
   ".iris-stack, .iris-joined": {
     display: "flex",
     minWidth: "0",

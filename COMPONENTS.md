@@ -57,6 +57,10 @@ Start with [Migrating from Eos](MIGRATION.md) for installation, examples and beh
 | Truncate | Truncate | Single line with ellipsis. |
 | Upload | UploadProgress, Input | Display filename and percentage over the fill. File transfer stays in the host app. |
 
+## Metadata
+
+Use [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) with `dt` and `dd` children for aligned columns. Pass [nested definitions](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions) for rows with individual term widths, full-cell links and embedded controls.
+
 ## Radix families
 
 The table covers the component families in the installed `radix-ui` package. Iris exposes the parts used to compose its controls. It does not mirror every internal primitive prop. Native elements and CSS handle simple server-rendered primitives.

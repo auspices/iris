@@ -7,6 +7,10 @@ test("archive layout is present with JS disabled", async ({
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await page.goto("/");
   await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.locator("dl#information dd > dl dd")).toHaveText([
+    "210 × 297",
+    "21 × 29.7",
+  ]);
   await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Works" })).toHaveCSS(
     "font-size",

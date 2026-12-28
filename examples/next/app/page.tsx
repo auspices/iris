@@ -63,14 +63,20 @@ export default async function Page({
             </form>
           </Joined>
         </nav>
-        <DefinitionList id="information">
-          <dt>Title</dt>
-          <dd>Untitled (Study)</dd>
-          <dt>Medium</dt>
-          <dd>Ink on paper</dd>
-          <dt>Dimensions</dt>
-          <dd>210 × 297 mm</dd>
-        </DefinitionList>
+        <DefinitionList
+          id="information"
+          definitions={[
+            { term: "Title", definition: "Untitled (Study)" },
+            { term: "Medium", definition: "Ink on paper" },
+            {
+              term: "Dimensions",
+              definitions: [
+                { term: "mm", definition: "210 × 297" },
+                { term: "cm", definition: "21 × 29.7" },
+              ],
+            },
+          ]}
+        />
         <Joined id="works">
           <Cell>Format</Cell>
           <Select
