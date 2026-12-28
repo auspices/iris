@@ -162,6 +162,8 @@ Sliders and progress fill the cell edge to edge. Use `<Slider label="Opacity" va
 
 Use `TextField`, `TextAreaField` and `SelectField` for a visible label, a hint or an error. All three accept `label`, `description`, `error` and `direction`. The label sits above a text area and beside an input or select by default. Use `direction="vertical"` to put any label above its control.
 
+Place fields directly inside `<Joined direction="vertical">` to align their horizontal labels. Set `--iris-label-width` on the group to change the starting width from 30%. The column grows to fit the widest label up to 50%. Hints, errors and vertical fields span the full row.
+
 ```tsx
 import { Joined, SelectField, TextAreaField } from "@auspices/iris"
 

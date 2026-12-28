@@ -134,7 +134,7 @@ export const content = defineGlobalStyles({
       },
     },
     "&:focus-visible": { outlineOffset: "1px" },
-    "@media (pointer: coarse)": { width: "36px", height: "36px" },
+    "@media (any-pointer: coarse)": { width: "36px", height: "36px" },
   },
   ".iris-banner": {
     justifyContent: "space-between",
@@ -238,7 +238,7 @@ export const content = defineGlobalStyles({
     position: "absolute",
     top: "4px",
     insetInlineEnd: "4px",
-    "@media (hover:hover)": {
+    "@media (hover: hover) and (not (any-pointer: coarse))": {
       ".iris-file-entry:not(:hover,:focus-within) &:not(:has([data-state=open]))":
         {
           opacity: "0",

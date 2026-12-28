@@ -17,7 +17,8 @@ const usage = {
   control: "Switch height and radio diameter",
   "thumb-size": "Switch thumb size derived from the control height",
   "clear-size": "ClearableInput clear button diameter",
-  "label-width": "Label column width in horizontal TextField rows",
+  "label-width":
+    "Starting label width for horizontal TextField, SelectField and TextAreaField rows. Joined fields share a column up to half the row",
   split: "First pane width in Split",
   "z-index":
     "Starting layer for overlays. The toast viewport sits one level above it",

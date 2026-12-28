@@ -62,6 +62,53 @@ test("labeled selects fit narrow rows and submit the selected value", async ({
   ).toBe("public");
 });
 
+test("joined fields share a divider and leave hints full width", async ({
+  page,
+}) => {
+  await story(page, "theme--field-widths");
+  const labels = page.locator(".iris-field .iris-label");
+  await expect(labels).toHaveCount(3);
+  for (const width of [960, 320, 280]) {
+    await page.setViewportSize({ width, height: 720 });
+    const rows = await labels.evaluateAll((elements) =>
+      elements.map((label) => {
+        const row = label.parentElement!.getBoundingClientRect();
+        const control = label.nextElementSibling!.getBoundingClientRect();
+        const rect = label.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return {
+          divider: control.left,
+          overlap: rect.right - control.left,
+          lines: range.getClientRects().length,
+          rowWidth: row.width,
+          rightGap: row.right - control.right,
+        };
+      }),
+    );
+    for (const row of rows) {
+      expect(row.divider).toBe(rows[0].divider);
+      expect(row.overlap).toBe(1);
+      expect(row.lines).toBe(1);
+      expect(row.rightGap).toBe(0);
+    }
+    const hint = await page.getByText("Visible to editors only.").boundingBox();
+    expect(hint!.width).toBe(rows[0].rowWidth);
+  }
+
+  // An unbroken label must wrap within its half of the narrowest row.
+  const long = await labels.first().evaluate((label) => {
+    label.textContent = "AnUnusuallyLongUnbrokenLabel";
+    return {
+      width: label.getBoundingClientRect().width,
+      row: label.parentElement!.clientWidth,
+      overflow: label.scrollWidth - label.clientWidth,
+    };
+  });
+  expect(long.width).toBe(long.row / 2);
+  expect(long.overflow).toBe(0);
+});
+
 test("labeled text areas associate the hint and focus the native control", async ({
   page,
 }) => {
@@ -654,6 +701,23 @@ test("floating handles highlight on hover and while the menu is open", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await handle.hover();
   await expect.poll(highlight).toBe("rgb(63, 63, 63)");
+});
+
+test.describe("touch file actions", () => {
+  test.use({ hasTouch: true });
+
+  test("floating handles are visible before tapping and open the file menu", async ({
+    page,
+  }) => {
+    await story(page, "examples-gaea--collection-grid");
+    const actions = page.locator(".iris-file-actions").first();
+    const handle = actions.getByRole("button");
+    await expect(actions).toHaveCSS("opacity", "1");
+    await expect(handle).toHaveCSS("width", "36px");
+    await expect(handle).toHaveCSS("height", "36px");
+    await handle.tap();
+    await expect(page.getByRole("menu")).toBeVisible();
+  });
 });
 
 test("icon buttons accept Phosphor elements and built-in names", async ({
