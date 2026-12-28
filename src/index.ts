@@ -1,5 +1,6 @@
 export type { Size } from "./internal.js";
 export * from "./base.js";
+export * from "./labeled.js";
 export * from "./controls.js";
 export * from "./overlays.js";
 export * from "./navigation.js";

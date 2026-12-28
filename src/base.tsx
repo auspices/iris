@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { classes, type Size } from "./internal.js";
 
 type Container = ComponentProps<"div">;
@@ -223,62 +223,6 @@ export function Label({
       className={classes("iris-cell iris-label", className)}
       data-iris-size={size}
     />
-  );
-}
-
-export type TextFieldProps = InputProps & {
-  /** Visible caption associated with the input id. */
-  label: ReactNode;
-  /** Hint included in the accessible description. */
-  description?: ReactNode;
-  /** Mark the field invalid and announce this message below the row. */
-  error?: ReactNode;
-  /** Place the label beside the input (horizontal) or above it (vertical). */
-  direction?: Direction;
-};
-
-/** Join a label and input, generate a matching id and associate hints and errors with the input. */
-export function TextField({
-  id,
-  label,
-  description,
-  error,
-  direction = "horizontal",
-  size,
-  "aria-describedby": describedBy,
-  ...props
-}: TextFieldProps) {
-  const generated = useId();
-  const inputId = id ?? generated;
-  const details = [
-    describedBy,
-    description && generated + "-hint",
-    error && generated + "-error",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <div className="iris-field" data-iris-size={size}>
-      <Joined direction={direction}>
-        <Label htmlFor={inputId}>{label}</Label>
-        <Input
-          {...props}
-          id={inputId}
-          aria-invalid={error ? true : props["aria-invalid"]}
-          aria-describedby={details || undefined}
-        />
-      </Joined>
-      {description && (
-        <div id={generated + "-hint"} className="iris-hint">
-          {description}
-        </div>
-      )}
-      {error && (
-        <div id={generated + "-error"} role="alert" className="iris-error">
-          {error}
-        </div>
-      )}
-    </div>
   );
 }
 

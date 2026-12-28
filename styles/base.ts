@@ -179,6 +179,12 @@ export const base = defineGlobalStyles({
   ".iris-field": { minWidth: "0", flex: "1 1 auto" },
   ".iris-field .iris-joined[data-direction=horizontal] > .iris-label": {
     flex: "0 0 var(--iris-label-width, 30%)",
+    // Keep whole words together when they fit within the half-row cap.
+    minWidth: "auto",
+    overflowWrap: "break-word",
+  },
+  ".iris-field .iris-joined[data-direction=horizontal] > .iris-select": {
+    flex: "1 1 0%",
   },
   ".iris-validation, .iris-field > :is(.iris-hint,.iris-error)": {
     ...surface,

@@ -27,6 +27,54 @@ test("small inherits archive typography and responsive shared borders", async ({
   await expect(link).toHaveCSS("font-size", "12px");
 });
 
+test("labeled selects fit narrow rows and submit the selected value", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 640 });
+  await story(page, "components-choices--select-field");
+  const trigger = page.getByRole("combobox", { name: "Visibility" });
+  const label = page.getByText("Visibility", { exact: true });
+  await expect(trigger).toHaveAccessibleDescription("Choose a visibility.");
+  await expect(trigger).toHaveAttribute("aria-invalid", "true");
+  const row = await label.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const parent = el.parentElement!;
+    return {
+      lines: range.getClientRects().length,
+      width: parent.clientWidth,
+      content: parent.scrollWidth,
+      label: el.clientWidth,
+    };
+  });
+  expect(row.lines).toBe(1);
+  expect(row.content).toBe(row.width);
+  expect(row.label).toBeLessThanOrEqual(row.width / 2);
+  await label.click();
+  await page.getByRole("option", { name: "Public" }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(
+    await page
+      .locator("#storybook-root form")
+      .evaluate((form) => new FormData(form as HTMLFormElement).get("state")),
+  ).toBe("public");
+});
+
+test("labeled text areas associate the hint and focus the native control", async ({
+  page,
+}) => {
+  await story(page, "components-inputs--text-area-field");
+  const notes = page.getByRole("textbox", { name: "Notes" });
+  await page.getByText("Notes", { exact: true }).click();
+  await expect(notes).toBeFocused();
+  await expect(notes).toHaveAccessibleDescription("Visible to editors only.");
+  await expect(notes).toHaveAttribute("rows", "4");
+  await notes.fill("New note");
+  await expect(notes).toHaveValue("New note");
+});
+
 function joinedRects(page: Page) {
   return page.locator("[data-grid] > *").evaluateAll((items) =>
     items.map((item) => {
@@ -579,6 +627,33 @@ test("toasts queue, update, undo, dismiss and clear", async ({ page }) => {
   await expect(page.locator("output")).toHaveText("1 drawing");
   await press("Dismiss all");
   await expect(page.locator(".iris-toast")).toHaveCount(0);
+});
+
+test("floating handles highlight on hover and while the menu is open", async ({
+  page,
+}) => {
+  await story(page, "components-menus--menu-trigger");
+  const handle = page.getByRole("button", { name: "File actions" });
+  const highlight = () =>
+    page
+      .locator(".iris-floating-button")
+      .evaluate(
+        (element) => getComputedStyle(element, "::before").backgroundColor,
+      );
+  await expect(handle).toHaveCSS("width", "31px");
+  await expect(handle).toHaveCSS("height", "21px");
+  await expect(handle).toHaveCSS("border-radius", "4px");
+  await handle.hover();
+  expect(await highlight()).toBe("rgb(225, 225, 225)");
+  await handle.click();
+  await page.getByRole("menuitem", { name: "Copy" }).hover();
+  expect(await highlight()).toBe("rgb(225, 225, 225)");
+  await page.keyboard.press("Escape");
+  await expect(handle).toBeFocused();
+  expect(await highlight()).toBe("rgba(0, 0, 0, 0)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await handle.hover();
+  await expect.poll(highlight).toBe("rgb(63, 63, 63)");
 });
 
 test("icon buttons accept Phosphor elements and built-in names", async ({
