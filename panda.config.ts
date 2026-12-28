@@ -28,6 +28,7 @@ export default defineConfig({
     utilities: "iris.utilities",
   },
   globalCss: {
+    ":root": { "--iris-focus": "#0063d9" },
     ":root, [data-iris-theme=light]": {
       "--iris-ink": "#000",
       "--iris-paper": "#fff",

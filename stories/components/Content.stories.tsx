@@ -3,14 +3,6 @@ import * as Iris from "../../src";
 
 export default { title: "Components/Content" };
 
-export function Badge() {
-  return (
-    <Iris.Cell>
-      Edition <Iris.Badge>Sold out</Iris.Badge>
-    </Iris.Cell>
-  );
-}
-
 export function Code() {
   return (
     <span>
@@ -21,11 +13,18 @@ export function Code() {
 
 export function Tag() {
   return (
-    <Iris.Stack direction="horizontal" gap="small" wrap>
-      {["Drawing", "Sculpture", "Print"].map((label) => (
-        <Iris.Tag label={label} key={label} />
-      ))}
-    </Iris.Stack>
+    <Iris.Joined direction="vertical">
+      <Iris.Cell>
+        <Iris.Tag tone="neutral">Draft</Iris.Tag>
+        Canal.jpg
+      </Iris.Cell>
+      <Iris.Cell style={{ flexWrap: "wrap" }}>
+        <Iris.Tag>Drawing</Iris.Tag>
+        <Iris.Tag label="Print">
+          <a href="#prints">Print</a>
+        </Iris.Tag>
+      </Iris.Cell>
+    </Iris.Joined>
   );
 }
 

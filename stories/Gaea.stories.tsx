@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as Iris from "../src";
-import { Figure } from "./Figure";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/csr/DownloadSimple";
@@ -177,17 +176,24 @@ export function Account() {
   );
 }
 
+const photos: Record<string, number> = {
+  "Transit.jpg": 155,
+  "Heliotrope.jpg": 106,
+  "Diagram.jpg": 36,
+  "Study.jpg": 42,
+};
+
 export function CollectionGrid() {
   const { toast } = Iris.useToast();
   const [items, setItems] = useState([
-    "Transit.svg",
+    "Transit.jpg",
     "Night index",
     "Notes.txt",
-    "Heliotrope.svg",
+    "Heliotrope.jpg",
     "Prints",
     "Sheet.pdf",
-    "Diagram.svg",
-    "Study.svg",
+    "Diagram.jpg",
+    "Study.jpg",
   ]);
   const [selection, setSelection] = useState<string[]>([]);
   const [opened, setOpened] = useState("");
@@ -199,16 +205,13 @@ export function CollectionGrid() {
     setItems(next);
   }
   function preview(id: string) {
-    if (id.endsWith(".svg"))
+    if (photos[id])
       return (
-        <svg
-          viewBox="-220 -220 440 440"
-          width="100%"
-          height="100%"
-          aria-hidden="true"
-        >
-          <Figure count={id.length * 2} offset={id.length * 3} width={2.5} />
-        </svg>
+        <img
+          src={`https://picsum.photos/id/${photos[id]}/600/600`}
+          alt=""
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+        />
       );
     if (id === "Prints")
       return (
@@ -216,10 +219,14 @@ export function CollectionGrid() {
           minWidth="42%"
           style={{ width: "88%", maxWidth: 220, gap: 3 }}
         >
-          {[4, 6, 12, 24].map((count) => (
-            <svg key={count} viewBox="-210 -210 420 420" aria-hidden="true">
-              <Figure count={count} width={5} />
-            </svg>
+          {Object.values(photos).map((photo) => (
+            <Iris.Image
+              key={photo}
+              src={`https://picsum.photos/id/${photo}/180/180`}
+              alt=""
+              width={180}
+              height={180}
+            />
           ))}
         </Iris.Grid>
       );
@@ -364,7 +371,7 @@ export function CollectionGrid() {
           files={items.map((id, i) => ({
             id,
             label: id,
-            meta: id.endsWith(".svg") ? "600 × 600" : undefined,
+            meta: photos[id] ? "600 × 600" : undefined,
             children: preview(id),
             actions: actions(id, i),
           }))}

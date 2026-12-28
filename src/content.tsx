@@ -38,7 +38,7 @@ export function Split({
   children,
   className,
   ...props
-}: Omit<JoinedProps, "children" | "equal"> & {
+}: Omit<JoinedProps, "children" | "equal" | "columns"> & {
   children: [ReactNode, ReactNode];
 }) {
   return (
@@ -83,13 +83,14 @@ export function Code({ className, ...props }: ComponentProps<"code">) {
   return <code {...props} className={classes("iris-code", className)} />;
 }
 
-export function Tag({
-  label,
-  style,
-  children,
-  className,
-  ...props
-}: ComponentProps<"span"> & { label: string }) {
+export type TagProps = Omit<ComponentProps<"span">, "children"> & {
+  tone?: "auto" | "neutral";
+} & (
+    | { label: string; children?: ReactNode }
+    | { label?: never; children: string }
+  );
+
+function tagColors(label: string) {
   // Match Eos's stable label colors while choosing readable foregrounds.
   let hash = 0;
   for (let i = 0; i < label.length; i++)
@@ -100,15 +101,29 @@ export function Tag({
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179;
+  return {
+    background: "rgb(" + rgb.join(",") + ")",
+    color: light ? "black" : "white",
+  };
+}
+
+export function Tag({
+  label,
+  tone = "auto",
+  children,
+  className,
+  style,
+  ...props
+}: TagProps) {
   return (
     <span
       {...props}
       className={classes("iris-tag", className)}
-      style={{
-        background: "rgb(" + rgb.join(",") + ")",
-        color: light ? "black" : "white",
-        ...style,
-      }}
+      style={
+        tone === "neutral"
+          ? style
+          : { ...tagColors(label ?? children), ...style }
+      }
     >
       {children ?? label}
     </span>

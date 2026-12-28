@@ -179,9 +179,11 @@ export function Text() {
         </Tag>
       </Stack>
       <ScrollArea aria-label="Editions" style={{ height: 160 }}>
-        {Array.from({ length: 25 }, (_, i) => (
-          <Cell key={i}>Edition {i + 1}</Cell>
-        ))}
+        <Joined direction="vertical">
+          {Array.from({ length: 25 }, (_, i) => (
+            <Cell key={i}>Edition {i + 1}</Cell>
+          ))}
+        </Joined>
       </ScrollArea>
     </Stack>
   );

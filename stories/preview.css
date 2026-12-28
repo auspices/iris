@@ -118,11 +118,6 @@ body.sb-show-main {
     padding: 1rem;
   }
 }
-@media (prefers-color-scheme: dark) {
-  .file-study {
-    filter: invert(1);
-  }
-}
 .edition-scroll {
   overflow-x: auto;
 }

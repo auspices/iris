@@ -70,13 +70,48 @@ Set `size` on individual controls, `Joined`, `Stack` or `Grid`. Descendants inhe
 
 Values above assume a 16px root. Sizes use rem and respect the host page. Leave `data-iris-theme` unset for system colors, or set it on `html` to `light` or `dark`. Override `--iris-ink`, `--iris-paper`, `--iris-accent`, `--iris-font` or `--iris-z-index` in application CSS. Iris styles live in the `iris` cascade layer. Host styles outside a layer take precedence.
 
+### Theme tokens
+
+The **Theme** stories explain the Iris CSS variables. Compare [light and dark colors](http://localhost:6007/?path=/story/theme--colors), try [tag colors](http://localhost:6007/?path=/story/theme--tag-colors), change [type and spacing](http://localhost:6007/?path=/story/theme--type-and-spacing), and inspect [control sizes](http://localhost:6007/?path=/story/theme--control-sizes). Try local overrides for [field widths](http://localhost:6007/?path=/story/theme--field-widths), then set [overlay layers](http://localhost:6007/?path=/story/theme--overlay-layers) on the document to include portals.
+
+Active switches use the original Eos `--iris-accent` (#6fdd00 in light mode and #23cf00 in dark mode). Focus rings and active [file selection](http://localhost:6007/?path=/story/theme--file-selection) use `--iris-focus` (#0063d9) in both themes. Selected filenames return to `--iris-subtle` when the grid loses focus.
+
+### Tags
+
+Use [Tag](http://localhost:6007/?path=/story/components-content--tag) for categories and metadata. The text determines a stable background color. For a link, supply the category as `label`. Use `tone="neutral"` for the former Badge use case. It follows `--iris-ink` and `--iris-subtle` in either theme.
+
+```tsx
+<Tag>Drawing</Tag>
+<Tag tone="neutral">Draft</Tag>
+<Tag label="Print"><a href="/prints">Print</a></Tag>
+```
+
 ## Component guide
 
-Open **Components** in Storybook to find a live example for each export. Select **Code** below the preview to copy the TSX with its imports. Compound parts appear in their working parent. For example, [DialogClose](http://localhost:6007/?path=/story/components-dialogs--dialog-close) includes a trigger, title and action.
+Open **Components** in Storybook to find a live example for each export. Select **Code** below the preview to copy the TSX with its imports. On narrow screens open the addon panel at the top right, then select **Code**. Compound parts appear in their working parent. For example, [DialogClose](http://localhost:6007/?path=/story/components-dialogs--dialog-close) includes a trigger, title and action.
 
 See [the full Eos migration and Radix inventory](COMPONENTS.md) for the public names. See [stories](stories) for examples. Use `Joined` to share borders, `Stack` to space elements, and `Split` for a two-column row. Components accept native props and CSS overrides. The archive example uses `Table` and `DefinitionList` with semantic children.
 
 Sliders and progress fill the cell edge to edge. Use `<Slider label="Opacity" value={[opacity]} readout={opacity + "%"} onValueChange={([v]) => setOpacity(v)} />` for a labeled slider. `UploadProgress` displays a label and percentage. Menu panels default to small, with explicit size overrides available.
+
+### Joined grids
+
+Pass `columns={3}` for three equal columns, or use a CSS track list to mix proportional and content-sized columns. Each outlined control occupies one cell. Adjacent outlines share one pixel on both axes.
+
+```tsx
+<Joined columns="max-content 1fr auto">
+  <Cell span="full">Paper size</Cell>
+  <Label htmlFor="width">Width</Label>
+  <Input id="width" type="number" defaultValue={210} />
+  <Cell rowSpan={2}>mm</Cell>
+  <Label htmlFor="height">Height</Label>
+  <Input id="height" type="number" defaultValue={297} />
+</Joined>
+```
+
+Use `span={2}`, `span="full"` or `rowSpan={2}` on a `Cell` or a nested `Joined`. Other direct children can use native grid placement such as `style={{ gridColumn: "span 2" }}`. Add `direction="responsive"` to stack the children in source order below 48em. Nested groups keep their own layout.
+
+Try the [dimensions form](http://localhost:6007/?path=/story/layout-joined--dimensions-form), [photo control panel](http://localhost:6007/?path=/story/layout-joined--control-panel), [responsive edition editor](http://localhost:6007/?path=/story/layout-joined--responsive-edition) and [auto-fitting contact sheet](http://localhost:6007/?path=/story/layout-joined--contact-sheet). Each story's Code panel includes the imports.
 
 ### Joined dialogs and tables
 

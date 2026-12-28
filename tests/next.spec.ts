@@ -12,6 +12,11 @@ test("archive layout is present with JS disabled", async ({
     "font-size",
     "14px",
   );
+  const links = page.getByRole("navigation").locator("[data-grid]");
+  await expect(links).toHaveCSS("display", "grid");
+  await page.setViewportSize({ width: 375, height: 760 });
+  await expect(links).toHaveCSS("flex-direction", "column");
+  await expect(links).toHaveCSS("display", "flex");
   await page.getByRole("searchbox").fill("2024");
   const find = page.getByRole("button", { name: "Find" });
   await expect(find.locator("svg")).toBeVisible();

@@ -51,9 +51,20 @@ export const content = defineGlobalStyles({
   ".iris-tag": {
     font: "400 min(0.875rem,var(--iris-size))/1.33 var(--iris-font)",
     display: "inline-block",
-    padding: "0.125rem 0.5rem",
-    borderRadius: "4px",
-    "& a": { color: "inherit" },
+    verticalAlign: "middle",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+    overflowWrap: "anywhere",
+    padding: "0.125rem 0.375rem",
+    borderRadius: "3px",
+    background: "var(--iris-subtle)",
+    color: "var(--iris-ink)",
+    "& a": { color: "inherit", textUnderlineOffset: "0.15em" },
+    "&:focus-within": {
+      outline: "2px solid var(--iris-focus)",
+      outlineOffset: "2px",
+    },
+    "& a:focus-visible": { outline: "none" },
   },
   ".iris-cell[aria-busy=true]": {
     position: "relative",
@@ -222,7 +233,7 @@ export const content = defineGlobalStyles({
     userSelect: "none",
     "&:focus-visible": { outline: "none" },
     "&:focus-visible .iris-file-preview": {
-      outline: "2px solid var(--iris-file-accent, #0063d9)",
+      outline: "2px solid var(--iris-focus)",
       outlineOffset: "-2px",
     },
     "&:is([aria-pressed=true],:focus:not([aria-pressed])) :is(.iris-file-preview,.iris-file-name)":
@@ -256,7 +267,7 @@ export const content = defineGlobalStyles({
   },
   ".iris-files:focus-within .iris-file[aria-pressed=true] .iris-file-name, .iris-file:focus:not([aria-pressed=false]) .iris-file-name":
     {
-      background: "var(--iris-file-accent, #0063d9)",
+      background: "var(--iris-focus)",
       color: "white",
       "@media (forced-colors:active)": {
         background: "Highlight",
@@ -268,8 +279,30 @@ export const content = defineGlobalStyles({
     maxWidth: "80%",
     lineHeight: "1.33",
   },
-  ".iris-scroll": { overflow: "hidden", maxWidth: "100%" },
-  ".iris-viewport": { height: "100%", width: "100%", "&:focus-visible": focus },
+  ".iris-scroll": {
+    overflow: "hidden",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+    border: "1px solid var(--iris-ink)",
+  },
+  ".iris-viewport": {
+    height: "100%",
+    width: "100%",
+    isolation: "isolate",
+    // Extend outlined content under the fixed frame. The root clips the
+    // overlapping pixel at both ends of the scroll range.
+    "&:has(> * > :is(.iris-joined,.iris-cell,.iris-table,.iris-definitions))": {
+      margin: "-1px",
+      height: "calc(100% + 2px)",
+      width: "calc(100% + 2px)",
+      // Keep passing dividers one pixel away from the stationary border.
+      "&[data-axis=vertical]": { clipPath: "inset(2px 0)" },
+      "&[data-axis=horizontal]": { clipPath: "inset(0 2px)" },
+      "&[data-axis=both]": { clipPath: "inset(2px)" },
+      "&:focus-visible": { outlineOffset: "-4px" },
+    },
+    "&:focus-visible": { ...focus, zIndex: "0" },
+  },
   ".iris-scrollbar": {
     display: "flex",
     touchAction: "none",
@@ -316,6 +349,7 @@ export const content = defineGlobalStyles({
   ".iris-nav-item": { position: "relative", display: "flex" },
   ".iris-nav-item > .iris-nav-link": {
     ...surface,
+    "&:focus-visible": focus,
     padding: "var(--iris-py) var(--iris-px)",
     textDecoration: "none",
     "&:is(:hover,[data-active])": { textDecoration: "underline" },

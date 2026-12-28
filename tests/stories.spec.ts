@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import * as Iris from "../src";
 
@@ -24,6 +25,142 @@ test("small inherits archive typography and responsive shared borders", async ({
   await expect(second).toHaveCSS("margin-left", "0px");
   await expect(second).toHaveCSS("margin-top", "-1px");
   await expect(link).toHaveCSS("font-size", "12px");
+});
+
+function joinedRects(page: Page) {
+  return page.locator("[data-grid] > *").evaluateAll((items) =>
+    items.map((item) => {
+      const { top, right, bottom, left, width } = item.getBoundingClientRect();
+      return { top, right, bottom, left, width };
+    }),
+  );
+}
+
+test("joined form tracks share a pixel across inputs, units and nested actions", async ({
+  page,
+}) => {
+  await story(page, "layout-joined--dimensions-form");
+  const [heading, width, first, mm, height, second, units, actions] =
+    await joinedRects(page);
+  expect(width.left).toBe(heading.left);
+  expect(width.top).toBe(heading.bottom - 1);
+  expect(first.left).toBe(width.right - 1);
+  expect(first.right).toBe(mm.left + 1);
+  expect(mm.right).toBe(heading.right);
+  expect(height.right).toBe(width.right);
+  expect(second.top).toBe(first.bottom - 1);
+  expect(units.left).toBe(mm.left);
+  expect(actions.top).toBe(second.bottom - 1);
+  expect(actions.width).toBe(heading.width);
+  await page.getByText("Width", { exact: true }).click();
+  await expect(page.getByLabel("Width")).toBeFocused();
+  await page.getByRole("button", { name: "Rotate" }).click();
+  await expect(page.getByLabel("Width")).toHaveValue("297");
+});
+
+test("a merged preview stays flush with live sliders on a narrow grid", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await story(page, "layout-joined--control-panel");
+  const [preview, brightness, contrast, invert, reset] =
+    await joinedRects(page);
+  expect(preview.top).toBe(brightness.top);
+  expect(preview.bottom).toBe(reset.bottom);
+  expect(preview.width).toBe(brightness.width);
+  expect(preview.right).toBe(brightness.left + 1);
+  expect(contrast.top).toBe(brightness.bottom - 1);
+  expect(invert.top).toBe(contrast.bottom - 1);
+  expect(invert.right).toBe(reset.left + 1);
+  expect(reset.right).toBe(brightness.right);
+  const slider = page.getByRole("slider", { name: "Brightness" });
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuenow", "101");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(slider).toHaveAttribute("aria-valuenow", "100");
+});
+
+test("responsive Joined stacks spans in source order without losing edits", async ({
+  page,
+}) => {
+  await story(page, "layout-joined--responsive-edition");
+  const [edition, title, year, buttons, caption] = await joinedRects(page);
+  expect(title.width - 1).toBeCloseTo(2 * (year.width - 1), 1);
+  expect(buttons.left).toBe(title.left);
+  expect(buttons.right).toBe(year.right);
+  expect(edition.bottom).toBe(buttons.bottom);
+  expect(caption.top).toBe(edition.bottom - 1);
+  await page.getByLabel("Title").fill("Field");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.setViewportSize({ width: 375, height: 760 });
+  const rows = await joinedRects(page);
+  for (const [i, row] of rows.entries()) {
+    expect(row.width).toBe(rows[0].width);
+    if (i) expect(row.top).toBe(rows[i - 1].bottom - 1);
+  }
+  await expect(page.getByText("Field, 2026 · 4/12")).toBeVisible();
+});
+
+test("Theme covers every variable in the shipped CSS", async ({
+  page,
+  request,
+}) => {
+  const css = readFileSync(
+    new URL("../dist/styles.css", import.meta.url),
+    "utf8",
+  );
+  const tokens = new Set(css.match(/--iris-[\w-]+/g));
+  const { entries } = await (await request.get("/index.json")).json();
+  let visible = "";
+  for (const id of Object.keys(entries).filter((id) =>
+    id.startsWith("theme--"),
+  )) {
+    await story(page, id);
+    visible += await page.locator("#storybook-root").innerText();
+  }
+  expect(new Set(visible.match(/--iris-[\w-]+/g))).toEqual(tokens);
+});
+
+test("neutral tags follow the surface and category colors stay tied to the label", async ({
+  page,
+}) => {
+  await story(page, "theme--tag-colors");
+  const light = page.locator('[data-iris-theme="light"]');
+  const dark = page.locator('[data-iris-theme="dark"]');
+  await expect(light.getByText("Draft")).toHaveCSS(
+    "background-color",
+    "rgb(225, 225, 225)",
+  );
+  await expect(dark.getByText("Draft")).toHaveCSS(
+    "background-color",
+    "rgb(63, 63, 63)",
+  );
+  const field = page.getByLabel("Category");
+  for (const [label, background, text] of [
+    ["Drawing", "rgb(62, 203, 254)", "rgb(0, 0, 0)"],
+    ["Photography", "rgb(13, 97, 125)", "rgb(255, 255, 255)"],
+  ]) {
+    await field.fill(label);
+    for (const surface of [light, dark]) {
+      await expect(surface.getByText(label)).toHaveCSS(
+        "background-color",
+        background,
+      );
+      await expect(surface.getByText(label)).toHaveCSS("color", text);
+    }
+  }
+});
+
+test("Theme layer changes reach both the dialog and toast", async ({
+  page,
+}) => {
+  await story(page, "theme--overlay-layers");
+  await page.getByRole("button", { name: "2000" }).click();
+  await page.getByRole("button", { name: /Open dialog/ }).click();
+  await expect(page.getByRole("dialog")).toHaveCSS("z-index", "2000");
+  await page.getByRole("button", { name: /Show toast/ }).click();
+  await expect(page.locator(".iris-toast")).toBeVisible();
+  await expect(page.locator(".iris-toasts")).toHaveCSS("z-index", "2001");
 });
 
 test("all sizes style both trigger and portaled options", async ({ page }) => {
@@ -181,6 +318,48 @@ test("the Code panel shows imports, state and usage", async ({ page }) => {
   const source = page.locator("pre").filter({ hasText: "@auspices/iris" });
   await expect(source).toContainText("useState(0)");
   await expect(source).toContainText("<Iris.Button");
+});
+
+test("the mobile Code drawer keeps the example when reopened", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 590, height: 850 });
+  await page.goto("/?path=/story/components-layout--joined");
+  await expect(
+    page
+      .frameLocator("#storybook-preview-iframe")
+      .getByRole("textbox", { name: "Title" }),
+  ).toBeVisible();
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Open addon panel" }).click();
+    await page.getByRole("tab", { name: "Code", exact: true }).click();
+    const panel = page.getByRole("tabpanel", { name: "Code" });
+    await expect(panel).toContainText("@auspices/iris");
+    await expect(panel).toContainText("<Iris.Joined");
+    await page.getByRole("button", { name: "Close addon panel" }).click();
+  }
+});
+
+test("ScrollArea shares its stationary outline with the scrolling rows", async ({
+  page,
+}) => {
+  await story(page, "components-layout--scroll-area");
+  const area = page.locator(".iris-scroll");
+  const viewport = area.locator(".iris-viewport");
+  await expect(area).toHaveCSS("border-width", "1px");
+  const frame = (await area.boundingBox())!;
+  expect(await viewport.boundingBox()).toEqual(frame);
+  const rows = area.locator(".iris-cell");
+  const first = (await rows.first().boundingBox())!;
+  expect(first.y).toBe(frame.y);
+  expect(first.x).toBe(frame.x);
+  expect(first.width).toBe(frame.width);
+  await viewport.evaluate((el) => (el.scrollTop = 100));
+  expect((await rows.first().boundingBox())!.y).toBeLessThan(frame.y);
+  expect(await area.boundingBox()).toEqual(frame);
+  await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const last = (await rows.last().boundingBox())!;
+  expect(last.y + last.height).toBeCloseTo(frame.y + frame.height, 0);
 });
 
 test("table actions reach the edges of header and body cells", async ({
@@ -440,6 +619,31 @@ test("editing controls clear and refocus, reveal, accept a code and toggle multi
   await expect(page.locator("output")).toHaveText("svg, png");
 });
 
+test("files and controls inherit the same focus token", async ({
+  page,
+}) => {
+  await story(page, "theme--file-selection");
+  const selected = page.getByRole("button", { name: "Photo 42.jpg" });
+  const name = selected.locator(".iris-file-name");
+  const preview = selected.locator(".iris-file-preview");
+  await page.keyboard.press("Tab");
+  await expect(selected).toBeFocused();
+  await expect(name).toHaveCSS("background-color", "rgb(0, 99, 217)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(preview).toHaveCSS("outline-color", "rgb(0, 99, 217)");
+  await page
+    .locator("#storybook-root")
+    .evaluate((el) => el.style.setProperty("--iris-focus", "#145bb4"));
+  await expect(preview).toHaveCSS("outline-color", "rgb(20, 91, 180)");
+  await expect(name).toHaveCSS("background-color", "rgb(20, 91, 180)");
+  await page.keyboard.press("Tab");
+  const clear = page.getByRole("button", { name: "Clear selection" });
+  await expect(clear).toHaveCSS("outline-color", "rgb(20, 91, 180)");
+  await expect(name).toHaveCSS("background-color", "rgb(63, 63, 63)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(clear).toHaveCSS("outline-color", "rgb(20, 91, 180)");
+});
+
 test("Finder selection follows the filename across lines and leaves metadata alone", async ({
   page,
 }) => {
@@ -557,7 +761,10 @@ test("switch changes sides instantly and keeps its thumb color", async ({
     expect(start.x - track.x).toBeCloseTo(3);
     await control.click();
     await expect(control).toBeChecked();
-    await expect(control).not.toHaveCSS("background-color", off);
+    await expect(control).toHaveCSS(
+      "background-color",
+      colorScheme === "light" ? "rgb(111, 221, 0)" : "rgb(35, 207, 0)",
+    );
     await expect(thumb).toHaveCSS("background-color", color);
     const end = (await thumb.boundingBox())!;
     expect(track.x + track.width - end.x - end.width).toBeCloseTo(3);
@@ -605,18 +812,18 @@ test("Gaea grid selects, opens, moves and restores files without nested controls
   page,
 }) => {
   await story(page, "examples-gaea--collection-grid");
-  const file = page.locator(".iris-file").filter({ hasText: "Transit.svg" });
+  const file = page.locator(".iris-file").filter({ hasText: "Transit.jpg" });
   await expect(file.locator("button")).toHaveCount(0);
   await file.press("Space");
   await file.press("Enter");
-  await expect(page.getByRole("dialog")).toHaveAccessibleName("Transit.svg");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Transit.jpg");
   await page.keyboard.press("Escape");
   await expect(file).toHaveAttribute("aria-pressed", "true");
-  const menu = page.getByRole("button", { name: "Actions for Transit.svg" });
+  const menu = page.getByRole("button", { name: "Actions for Transit.jpg" });
   await file.hover();
   await menu.click();
   await page.getByRole("menuitem", { name: "move to bottom" }).click();
-  await expect(page.locator(".iris-file").last()).toHaveText(/Transit.svg/);
+  await expect(page.locator(".iris-file").last()).toHaveText(/Transit.jpg/);
   await menu.click();
   await page.getByRole("menuitem", { name: "remove" }).click();
   await expect(file).toHaveCount(0);

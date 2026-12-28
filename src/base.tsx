@@ -31,15 +31,49 @@ export function Stack({
   );
 }
 
+type Placement = {
+  /** Columns occupied in a parent Joined grid. */
+  span?: number | "full";
+  rowSpan?: number;
+};
+
+function placement({
+  span,
+  rowSpan,
+  style,
+}: Placement & Pick<Container, "style">) {
+  if (span == null && rowSpan == null) return style;
+  return {
+    gridColumn: span === "full" ? "1 / -1" : span && `span ${span}`,
+    gridRow: rowSpan && `span ${rowSpan}`,
+    ...style,
+  };
+}
+
 export type JoinedProps = Container &
-  Sized & { direction?: Direction | "responsive"; equal?: boolean };
+  Sized &
+  Placement & {
+    direction?: Direction | "responsive";
+    equal?: boolean;
+    /** Equal column count or CSS grid template. Use responsive to stack below 48em. */
+    columns?: number | string;
+  };
 export function Joined({
   direction = "horizontal",
   equal,
+  columns,
+  span,
+  rowSpan,
+  style,
   size,
   className,
   ...props
 }: JoinedProps) {
+  const position = placement({ span, rowSpan, style });
+  const template =
+    typeof columns === "number"
+      ? `repeat(${columns}, minmax(0, 1fr))`
+      : columns;
   return (
     <div
       {...props}
@@ -47,6 +81,12 @@ export function Joined({
       data-iris-size={size}
       data-direction={direction}
       data-equal={equal || undefined}
+      data-grid={columns != null || undefined}
+      style={
+        template == null
+          ? position
+          : { gridTemplateColumns: template, ...position }
+      }
     />
   );
 }
@@ -72,12 +112,20 @@ export function Grid({
   );
 }
 
-export function Cell({ size, className, ...props }: Container & Sized) {
+export function Cell({
+  size,
+  className,
+  span,
+  rowSpan,
+  style,
+  ...props
+}: Container & Sized & Placement) {
   return (
     <div
       {...props}
       className={classes("iris-cell", className)}
       data-iris-size={size}
+      style={placement({ span, rowSpan, style })}
     />
   );
 }
@@ -217,10 +265,6 @@ export function Separator({
       className={classes("iris-separator", className)}
     />
   );
-}
-
-export function Badge({ className, ...props }: ComponentProps<"span">) {
-  return <span {...props} className={classes("iris-badge", className)} />;
 }
 
 export function Truncate({ className, ...props }: ComponentProps<"span">) {

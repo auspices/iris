@@ -33,14 +33,32 @@ export function Cell() {
 }
 
 export function Joined() {
+  const [titles, setTitles] = useState(["Study I"]);
+  const [title, setTitle] = useState("Study II");
   return (
-    <Iris.Joined direction="vertical">
-      <Iris.TextField label="Title" defaultValue="Study" />
-      <Iris.Joined equal>
-        <Iris.Toggle>Signed</Iris.Toggle>
-        <Iris.Toggle>Numbered</Iris.Toggle>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!title.trim()) return;
+        setTitles([...titles, title.trim()]);
+        setTitle("");
+      }}
+    >
+      <Iris.Joined columns="1fr 2fr auto">
+        <Iris.Label htmlFor="title">Title</Iris.Label>
+        <Iris.Input
+          id="title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        <Iris.IconButton type="submit" icon="plus" label="Add title" />
+        {titles.map((entry, i) => (
+          <Iris.Cell span={3} key={i}>
+            {entry}
+          </Iris.Cell>
+        ))}
       </Iris.Joined>
-    </Iris.Joined>
+    </form>
   );
 }
 

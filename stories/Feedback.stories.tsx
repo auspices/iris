@@ -9,7 +9,7 @@ import {
   Stack,
   Spinner,
   Skeleton,
-  Badge,
+  Tag,
   PlainButton,
   ToastProvider,
   Toast,
@@ -35,7 +35,7 @@ export function Messages() {
   return (
     <Stack>
       <Notice>
-        Drawing saved. <Badge>Draft</Badge>
+        Drawing saved. <Tag tone="neutral">Draft</Tag>
       </Notice>
       <Notice role="alert">This drawing could not be saved.</Notice>
     </Stack>

@@ -34,8 +34,9 @@ export const overlays = defineGlobalStyles({
     padding: "4px 8px",
     "& a": { color: "inherit" },
     "&:focus-visible": {
-      outline: "1px solid currentColor",
+      outline: "2px solid var(--iris-focus)",
       outlineOffset: "-2px",
+      boxShadow: "inset 0 0 0 3px var(--iris-paper)",
     },
     alignItems: "center",
     touchAction: "pan-y",
@@ -55,7 +56,7 @@ export const overlays = defineGlobalStyles({
     "& > button": {
       flexShrink: "0",
       justifyContent: "center",
-      "&:focus-visible": { outlineColor: "currentColor" },
+      "&:focus-visible": { boxShadow: "0 0 0 1px var(--iris-paper)" },
     },
   },
   ".iris-toast-action": { textDecoration: "underline" },
@@ -114,6 +115,10 @@ export const overlays = defineGlobalStyles({
     color: "inherit",
     textDecoration: "none",
 
+    "&:focus-visible": {
+      outline: "2px solid var(--iris-focus)",
+      outlineOffset: "-2px",
+    },
     "&[data-disabled]": { color: "var(--iris-disabled)", cursor: "default" },
     "&:is([data-highlighted],[data-state=open])": {
       color: "var(--iris-ink)",

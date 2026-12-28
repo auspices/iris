@@ -11,36 +11,14 @@ import {
 } from "../src";
 export default { title: "Media" };
 
-function print(n: number, transparent = false) {
-  const rings = Array.from(
-    { length: 24 },
-    (_, i) =>
-      '<ellipse rx="' +
-      (n + 4) +
-      '" ry="38" cx="50" cy="50" transform="rotate(' +
-      i * 7.5 +
-      ' 50 50)"/>',
-  );
-  return (
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100"><rect width="100" height="100" fill="' +
-        (transparent ? "none" : "white") +
-        '"/><g stroke="black" stroke-width=".28" fill="none">' +
-        rings.join("") +
-        "</g></svg>",
-    )
-  );
-}
-
 export function Images() {
   return (
     <Stack>
       <Grid minWidth="8rem">
         <AspectRatio>
           <Image
-            src={print(2)}
-            alt="Study I"
+            src="https://picsum.photos/id/42/300/300"
+            alt="Coffee on a café table"
             width={300}
             height={300}
             indicator
@@ -48,10 +26,10 @@ export function Images() {
         </AspectRatio>
         <AspectRatio>
           <Image
-            src={print(16)}
-            srcSet={print(16) + " 1x, " + print(16) + " 2x"}
-            alt="Study II"
-            placeholder={print(12)}
+            src="https://picsum.photos/id/76/300/300"
+            srcSet="https://picsum.photos/id/76/300/300 1x, https://picsum.photos/id/76/600/600 2x"
+            alt="Bicycle outside a wooden shed"
+            placeholder="https://picsum.photos/id/76/30/30?blur"
           />
         </AspectRatio>
         <AspectRatio>
@@ -59,7 +37,11 @@ export function Images() {
         </AspectRatio>
       </Grid>
       <Stack direction="horizontal">
-        <Avatar src={print(6)} alt="Iris" fallback="I" />
+        <Avatar
+          src="https://picsum.photos/id/237/96/96"
+          alt="Black dog"
+          fallback="B"
+        />
         <Avatar alt="Auspices" fallback="A" />
       </Stack>
     </Stack>
@@ -74,15 +56,18 @@ export function Files() {
         aria-label="Prints"
         value={files}
         onValueChange={setFiles}
-        files={[2, 6, 10, 14, 18, 22, 26, 30].map((n, i) => ({
+        files={[42, 12, 57, 106, 76, 133, 10, 237].map((n, i) => ({
           id: String(i),
           label:
-            i === 2
-              ? "Study 3 — concentric forms.svg"
-              : "Study " + (i + 1) + ".svg",
+            i === 2 ? "Study 3 — city street.jpg" : "Study " + (i + 1) + ".jpg",
           meta: "300 × 300",
           children: (
-            <Image className="file-study" alt="" src={print(n, true)} />
+            <Image
+              alt=""
+              src={`https://picsum.photos/id/${n}/300/300`}
+              width={300}
+              height={300}
+            />
           ),
         }))}
       />

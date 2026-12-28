@@ -15,7 +15,6 @@ import {
   Table,
   TextField,
 } from "../src";
-import { Figure } from "./Figure";
 
 export default { title: "Examples" };
 
@@ -27,8 +26,7 @@ const editions = [
     paper: "210 × 297",
     printed: 25,
     placed: 12,
-    count: 18,
-    offset: 10,
+    photo: 42,
   },
   {
     title: "Cut Corner",
@@ -37,8 +35,7 @@ const editions = [
     paper: "420 × 594",
     printed: 12,
     placed: 12,
-    count: 6,
-    offset: 44,
+    photo: 76,
   },
   {
     title: "Heliotrope",
@@ -47,8 +44,7 @@ const editions = [
     paper: "300 × 300",
     printed: 40,
     placed: 32,
-    count: 32,
-    offset: 0,
+    photo: 106,
   },
   {
     title: "Night Index",
@@ -57,8 +53,7 @@ const editions = [
     paper: "500 × 700",
     printed: 20,
     placed: 18,
-    count: 12,
-    offset: 22,
+    photo: 57,
   },
   {
     title: "Perihelion",
@@ -67,8 +62,7 @@ const editions = [
     paper: "210 × 297",
     printed: 10,
     placed: 4,
-    count: 7,
-    offset: 46,
+    photo: 108,
   },
   {
     title: "Small Hours",
@@ -77,8 +71,7 @@ const editions = [
     paper: "180 × 240",
     printed: 30,
     placed: 30,
-    count: 5,
-    offset: 8,
+    photo: 12,
   },
   {
     title: "Transit",
@@ -87,8 +80,7 @@ const editions = [
     paper: "420 × 594",
     printed: 50,
     placed: 21,
-    count: 24,
-    offset: 44,
+    photo: 155,
   },
   {
     title: "Two Orbits",
@@ -97,8 +89,7 @@ const editions = [
     paper: "297 × 420",
     printed: 15,
     placed: 12,
-    count: 2,
-    offset: 0,
+    photo: 133,
   },
 ].map((work) => ({ ...work, available: work.printed - work.placed }));
 
@@ -106,29 +97,22 @@ type Edition = (typeof editions)[number];
 type SortKey = "title" | "medium" | "year" | "printed" | "placed" | "available";
 
 function Work({ work }: { work: Edition }) {
-  const { title, year, medium, paper, count, offset } = work;
-  function drawing(size: number) {
+  const { title, year, medium, paper, photo } = work;
+  function preview(size: number) {
     return (
-      <svg
+      <img
+        src={`https://picsum.photos/id/${photo}/${size * 2}/${size * 2}`}
+        alt=""
         width={size}
         height={size}
-        viewBox="-232 -232 464 464"
-        aria-hidden="true"
-      >
-        <Figure
-          shape={medium === "Screenprint" ? "rect" : "ellipse"}
-          count={count}
-          offset={offset}
-          width={size < 100 ? 7 : 1.5}
-        />
-      </svg>
+      />
     );
   }
   return (
     <Dialog>
       <DialogTrigger asChild>
         <TableButton className="edition-work">
-          {drawing(36)}
+          {preview(36)}
           <span>{title}</span>
         </TableButton>
       </DialogTrigger>
@@ -136,7 +120,7 @@ function Work({ work }: { work: Edition }) {
         <DialogTitle>
           {title}, {year}
         </DialogTitle>
-        <Cell style={{ justifyContent: "center" }}>{drawing(260)}</Cell>
+        <Cell style={{ justifyContent: "center" }}>{preview(260)}</Cell>
         <DialogDescription>
           {medium} · {paper} mm · Edition of {work.printed}
         </DialogDescription>

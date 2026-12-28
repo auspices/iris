@@ -50,14 +50,13 @@ export const controls = defineGlobalStyles({
     display: "inline-flex",
     padding: "2px",
     "&[data-state=checked]": {
-      background:
-        "color-mix(in srgb, var(--iris-accent) 60%, var(--iris-paper))",
+      background: "var(--iris-accent)",
       "@media (forced-colors:active)": {
         background: "Highlight",
         color: "HighlightText",
       },
     },
-    "&:focus-visible": { outlineColor: "currentColor", outlineOffset: "2px" },
+    "&:focus-visible": { outlineOffset: "2px" },
     "&:disabled": { opacity: "0.5" },
   },
   ".iris-switch-thumb": {
@@ -94,7 +93,7 @@ export const controls = defineGlobalStyles({
       position: "absolute",
       inset: "0",
       pointerEvents: "none",
-      outline: "2px solid var(--iris-accent)",
+      outline: "2px solid var(--iris-focus)",
       outlineOffset: "-2px",
     },
   },
@@ -117,7 +116,7 @@ export const controls = defineGlobalStyles({
     "&:focus-visible::after": {
       content: '""',
       position: "absolute",
-      background: "var(--iris-accent)",
+      background: "var(--iris-focus)",
       width: "2px",
       insetBlock: "-50vh",
     },

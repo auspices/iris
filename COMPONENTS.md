@@ -40,7 +40,7 @@ Iris keeps the shared outlines and the original small and large scales. The APIs
 | MultiSelect | MultiSelect, FileGrid | Check several options or select a collection of tiles. Store IDs and resolve application payloads at the call site. |
 | Pagination | Pagination | Pass a one-based page and page count. Choose `onPageChange` for buttons or `getPageHref` for links. |
 | Pane | ActionList, ActionLabel, ActionItem | Standalone keyboard-navigable panel. Use MenuLabel for a popup header. |
-| Pill | Badge, Cell | Small metadata or a regular outlined cell. |
+| Pill | Tag, Cell | Use `<Tag tone="neutral">Draft</Tag>` for metadata or Cell for an outlined row. |
 | Plus | Icon | Use `name="plus"`. |
 | Popper | Popover, PopoverAnchor, PopoverTrigger, PopoverContent, PopoverClose | Compact panel aligned to the start of its trigger. Text fits its contents and forms get 18rem where space permits. Override placement with side, align and sideOffset. |
 | ProgressBar | Progress | Native progress. Default maximum is 100. |
@@ -50,8 +50,8 @@ Iris keeps the shared outlines and the original small and large scales. The APIs
 | Skeleton | Skeleton | Reserve content space. |
 | Spinner | Spinner | Twelve stepped spokes inherit the text color. Reduced motion keeps the indicator still. |
 | Split | Split | Two children with a default 25/75 split. Adjust `--iris-split`. |
-| Stack | Stack, Joined | Stack controls gaps. Joined collapses adjacent borders with an optional responsive direction. |
-| Tag | Tag, Badge | Deterministic color from a label, or a neutral badge. |
+| Stack | Stack, Joined | Stack controls gaps. Joined shares outlines across rows, columns and [grids](http://localhost:6007/?path=/story/layout-joined--control-panel). Cell and nested Joined support span and rowSpan. |
+| Tag | Tag | Text determines a stable color. Pass `tone="neutral"` for metadata or `label` for linked content. |
 | Themer | ThemeSwitch, Surface | The host controls light, dark or system mode. Set `data-iris-theme` on html for overlays. |
 | Tooltip | Tooltip | Wrap a focusable trigger and pass content. |
 | Truncate | Truncate | Single line with ellipsis. |

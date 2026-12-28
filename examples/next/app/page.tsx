@@ -40,7 +40,7 @@ export default async function Page({
       <Stack gap="large">
         <nav aria-label="Archive">
           <Joined direction="vertical">
-            <Joined direction="responsive" equal>
+            <Joined direction="responsive" columns={3}>
               <ButtonLink href="#works">Works</ButtonLink>
               <ButtonLink href="#editions">Editions</ButtonLink>
               <ButtonLink href="#information">Information</ButtonLink>

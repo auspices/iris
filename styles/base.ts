@@ -13,7 +13,7 @@ export const surface = defineStyles({
   minWidth: "0",
 });
 export const focus = defineStyles({
-  outline: "2px solid var(--iris-accent)",
+  outline: "2px solid var(--iris-focus)",
   outlineOffset: "-3px",
   zIndex: "1",
   position: "relative",
@@ -23,6 +23,22 @@ export const disabled = defineStyles({
   borderColor: "var(--iris-disabled)",
   cursor: "default",
 });
+
+// Overlap every track on both axes. The starting padding keeps the outer
+// edges flush, even when a cell spans tracks or contains another Joined.
+const joinedGrid = defineStyles({
+  display: "grid",
+  boxSizing: "border-box",
+  paddingBlockStart: "1px",
+  paddingInlineStart: "1px",
+  alignItems: "stretch",
+  justifyItems: "stretch",
+  "& > *": { marginBlockStart: "-1px", marginInlineStart: "-1px" },
+  "& > :is(.iris-input,.iris-progress,.iris-upload,.iris-slider,.iris-table)": {
+    width: "auto",
+  },
+});
+
 export const base = defineGlobalStyles({
   ".iris-table": {
     ...surface,
@@ -80,6 +96,10 @@ export const base = defineGlobalStyles({
     "&[data-gap=large]": { gap: "2rem" },
   },
   ".iris-joined": {
+    "&[data-grid][data-direction=horizontal]": joinedGrid,
+    "&[data-grid][data-direction=responsive]": {
+      "@media (min-width: 48em)": joinedGrid,
+    },
     "&[data-equal] > *": { flex: "1 1 0" },
     "&:is([data-direction=vertical],[data-orientation=vertical]) > * + *": {
       marginBlockStart: "-1px",
@@ -152,7 +172,7 @@ export const base = defineGlobalStyles({
     "@media (min-width: 48em)": { flex: "1 1 0%" },
   },
   ".iris-label": { cursor: "pointer", overflowWrap: "anywhere" },
-  ".iris-joined[data-direction=horizontal] > .iris-label": {
+  ".iris-joined[data-direction=horizontal]:not([data-grid]) > .iris-label": {
     flexShrink: "0",
     maxWidth: "50%",
   },
@@ -178,12 +198,6 @@ export const base = defineGlobalStyles({
     },
     margin: "0",
     width: "100%",
-  },
-  ".iris-badge": {
-    ...surface,
-    display: "inline-block",
-    fontSize: "min(0.875rem,var(--iris-size))",
-    padding: "0.125rem 0.5rem",
   },
   ".iris-truncate": {
     display: "block",

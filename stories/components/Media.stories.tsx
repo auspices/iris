@@ -8,14 +8,12 @@ export function Avatar() {
 }
 
 export function Image() {
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="64" fill="none" stroke="black"/></svg>';
   return (
     <Iris.Image
-      src={"data:image/svg+xml," + encodeURIComponent(svg)}
+      src="https://picsum.photos/id/42/320/320"
       width={160}
       height={160}
-      alt="Black circle on white"
+      alt="Coffee on a café table"
       indicator
     />
   );
@@ -40,18 +38,23 @@ export function Placeholder() {
 }
 
 export function FileGrid() {
-  const [selected, setSelected] = useState(["01"]);
+  const [selected, setSelected] = useState(["42"]);
   return (
     <Iris.Stack>
       <Iris.FileGrid
         aria-label="Files"
         value={selected}
         onValueChange={setSelected}
-        files={["01", "02", "03"].map((id) => ({
-          id,
-          label: "Study " + id + ".svg",
+        files={[42, 12, 57].map((photo, index) => ({
+          id: String(photo),
+          label: "Study " + (index + 1) + ".jpg",
           children: (
-            <Iris.Placeholder style={{ width: "75%", aspectRatio: 1 }} />
+            <Iris.Image
+              alt=""
+              src={`https://picsum.photos/id/${photo}/300/300`}
+              width={300}
+              height={300}
+            />
           ),
         }))}
       />
@@ -65,12 +68,17 @@ export function FileTile() {
   return (
     <Iris.FileTile
       style={{ width: "8rem" }}
-      label="Drawing.svg"
-      meta="24 KB"
+      label="Canal.jpg"
+      meta="300 × 400"
       aria-pressed={selected}
       onClick={() => setSelected(!selected)}
     >
-      <Iris.Placeholder style={{ width: "72%", aspectRatio: "3 / 4" }} />
+      <Iris.Image
+        alt=""
+        src="https://picsum.photos/id/164/300/400"
+        width={90}
+        height={120}
+      />
     </Iris.FileTile>
   );
 }

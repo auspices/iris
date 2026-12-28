@@ -98,6 +98,7 @@ export function ScrollArea({
     >
       <Scroll.Viewport
         className="iris-viewport"
+        data-axis={axis}
         tabIndex={0}
         disableImplicitContentElement
       >
