@@ -221,13 +221,19 @@ export const content = defineGlobalStyles({
     width: "100%",
     overflow: "hidden",
     "& > img": { display: "block", width: "100%", height: "auto" },
-    "& .iris-preview": {
+    // Clip the blur falloff outside the frame, including on small thumbnails.
+    "& > .iris-preview": {
       position: "absolute",
-      inset: "0",
+      inset: "-15px",
+      width: "calc(100% + 30px)",
+      height: "calc(100% + 30px)",
+      maxWidth: "none",
+      maxHeight: "none",
       objectFit: "cover",
       filter: "blur(6px)",
-      height: "100%",
     },
+    // A cached image can paint before React handles its load event.
+    "& > .iris-preview + img": { position: "relative" },
     "& .iris-spinner": { position: "absolute", inset: "0", margin: "auto" },
   },
   ".iris-files": {

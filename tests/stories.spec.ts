@@ -963,6 +963,36 @@ test("toasts use compact gray and red Eos strips", async ({ page }) => {
   await expect(page.locator(".iris-toasts")).toHaveCSS("gap", "4px");
 });
 
+test("blurred placeholders extend past the clipped frame until load", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => (release = resolve));
+  await page.route("https://picsum.photos/**", async (route) => {
+    if (route.request().url().includes("/id/76/")) await pending;
+    await route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"/>',
+    });
+  });
+  await story(page, "media--images");
+  const image = page.getByAltText("Bicycle outside a wooden shed");
+  const frame = image.locator("..");
+  const preview = frame.locator(".iris-preview");
+  await expect(preview).toBeVisible();
+  await expect(frame).toHaveCSS("overflow", "hidden");
+  await expect(image).toHaveCSS("position", "relative");
+  const bounds = (await frame.boundingBox())!;
+  const blur = (await preview.boundingBox())!;
+  expect(blur.x).toBeLessThan(bounds.x);
+  expect(blur.y).toBeLessThan(bounds.y);
+  expect(blur.x + blur.width).toBeGreaterThan(bounds.x + bounds.width);
+  expect(blur.y + blur.height).toBeGreaterThan(bounds.y + bounds.height);
+  release();
+  await expect(preview).toHaveCount(0);
+  expect(await image.boundingBox()).toEqual(bounds);
+});
+
 test("file buttons and links fit images inside equal square previews", async ({
   page,
 }) => {
