@@ -31,7 +31,9 @@ export function Images() {
             src="https://picsum.photos/id/76/300/300"
             srcSet="https://picsum.photos/id/76/300/300 1x, https://picsum.photos/id/76/600/600 2x"
             alt="Bicycle outside a wooden shed"
-            placeholder="https://picsum.photos/id/76/30/30?blur"
+            width={300}
+            height={300}
+            placeholder="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoMAAkAAwBSJaQAAud+bL2GAAD+97FxyZ2ud/VSi9TZHxic+LtE1UKgAAA="
           />
         </AspectRatio>
         <AspectRatio>

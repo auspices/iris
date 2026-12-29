@@ -35,7 +35,7 @@ export type ImageProps = Omit<ComponentProps<"img">, "src" | "placeholder"> & {
   src: string;
   /** Alternative text. Use an empty string for decorative images. */
   alt: string;
-  /** Low-resolution image URL shown during loading. */
+  /** Low-resolution URL or inline data URL, blurred and cropped to the frame during loading. */
   placeholder?: string;
   /** Content on failure. Defaults to a crossed Placeholder. */
   fallback?: ReactNode;
