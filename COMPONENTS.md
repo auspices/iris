@@ -59,7 +59,7 @@ Start with [Migrating from Eos](MIGRATION.md) for installation, examples and beh
 
 ## Metadata
 
-Use [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) with `dt` and `dd` children for aligned columns. Pass [nested definitions](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions) for rows with individual term widths, full-cell links and embedded controls.
+Use [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) with `dt` and `dd` children for aligned columns. Nest another list inside a `dd` to group values. The optional [`definitions` prop](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions) supports rows with individual term widths, full-cell links and embedded controls.
 
 ## Radix families
 

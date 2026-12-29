@@ -206,7 +206,18 @@ Try the [dimensions form](https://auspices-iris.netlify.app/?path=/story/layout-
 
 ### Definition lists
 
-Use alternating `dt` and `dd` children in [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) to align every term in one column. For [nested metadata](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions), pass `definitions` instead. Each term takes the width it needs up to 45% of its row.
+Use alternating `dt` and `dd` children in [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) to align terms in one column. To group related values, put another list inside a `dd`.
+
+```tsx
+<DefinitionList>
+  <dt>Title</dt>
+  <dd>Study</dd>
+  <dt>Year</dt>
+  <dd>2026</dd>
+</DefinitionList>
+```
+
+For [metadata stored as rows](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions), the optional `definitions` prop fits each term to its content up to 45% of the row width. If a wrapper forwards `definitions` and supplies its own children, the children take precedence.
 
 ```tsx
 <DefinitionList

@@ -13,6 +13,15 @@ export function DefinitionList() {
         <dd>Ink on paper</dd>
         <dt>Year</dt>
         <dd>2026</dd>
+        <dt>Dimensions</dt>
+        <dd>
+          <Iris.DefinitionList>
+            <dt>cm</dt>
+            <dd>21 × 29.7</dd>
+            <dt>in</dt>
+            <dd>8.27 × 11.69</dd>
+          </Iris.DefinitionList>
+        </dd>
       </Iris.DefinitionList>
       <Iris.DefinitionList
         size="small"

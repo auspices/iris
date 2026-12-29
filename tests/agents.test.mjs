@@ -79,6 +79,21 @@ test("agent docs cover the public API and all pattern stories", async () => {
   }
 });
 
+test("DefinitionList preserves explicit children and skips empty data", async () => {
+  const { DefinitionList } = await import("@auspices/iris");
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup: render } = await import("react-dom/server");
+  const children = [h("dt", null, "Title"), h("dd", null, "Study")];
+  const definitions = [{ term: "Year", definition: 2026 }];
+  const native = render(h(DefinitionList, { id: "work" }, ...children));
+  assert.match(native, /<dt>Title<\/dt><dd>Study<\/dd>/);
+  assert.equal(
+    render(h(DefinitionList, { id: "work", definitions }, ...children)),
+    native,
+  );
+  assert.equal(render(h(DefinitionList, { definitions: [] })), "");
+});
+
 test("all examples compile as consumers of the npm tarball", () => {
   // Resolve third-party dependencies from the workspace but Iris only from the archive.
   const app = mkdtempSync(resolve("node_modules/.iris-consumer-"));
@@ -120,6 +135,27 @@ test("all examples compile as consumers of the npm tarball", () => {
         return path;
       },
     );
+    // Compile a pre-existing wrapper against the packed public declarations.
+    const wrapper = join(app, "definition-list-wrapper.tsx");
+    writeFileSync(
+      wrapper,
+      `import { DefinitionList } from "@auspices/iris";
+       import type { ComponentProps, JSX } from "react";
+       interface Props extends ComponentProps<typeof DefinitionList> {
+         titleText: string;
+       }
+       export function Metadata({ titleText, ...props }: Props) {
+         return (
+           <DefinitionList {...props}>
+             <dt>Title</dt><dd>{titleText}</dd>
+           </DefinitionList>
+         );
+       }
+       const list: JSX.Element = DefinitionList({
+         children: <><dt>Year</dt><dd>2026</dd></>,
+       });`,
+    );
+    files.push(wrapper);
     const options = {
       jsx: ts.JsxEmit.ReactJSX,
       target: ts.ScriptTarget.ES2022,

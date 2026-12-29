@@ -31,12 +31,31 @@ test("definition lists keep native pairs aligned and nest structured rows", asyn
   page,
 }) => {
   await story(page, "components-layout--definition-list");
-  const flat = page.locator("dl.iris-definitions");
-  await expect(flat.locator("dt")).toHaveText(["Title", "Medium", "Year"]);
+  const flat = page.locator("dl.iris-definitions").first();
+  await expect(flat.locator(":scope > dt")).toHaveText([
+    "Title",
+    "Medium",
+    "Year",
+    "Dimensions",
+  ]);
   const starts = await flat
-    .locator("dd")
+    .locator(":scope > dd")
     .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().left));
   expect(new Set(starts).size).toBe(1);
+  const nested = flat.locator("dd > dl");
+  await expect(nested.locator("dd")).toHaveText(["21 × 29.7", "8.27 × 11.69"]);
+  for (const width of [960, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const outer = (await flat.boundingBox())!;
+    const term = (await flat
+      .getByText("Dimensions", { exact: true })
+      .boundingBox())!;
+    const inner = (await nested.boundingBox())!;
+    expect(inner.x).toBe(term.x + term.width - 1);
+    expect(inner.y).toBe(term.y - 1);
+    expect(inner.x + inner.width).toBe(outer.x + outer.width);
+    expect(inner.y + inner.height).toBe(outer.y + outer.height);
+  }
 
   await story(page, "layout--nested-definitions");
   const list = page.locator('dl[aria-label="Work details"]');

@@ -407,16 +407,11 @@ export type Definition = {
     >)
 );
 
-export type DefinitionListProps = Omit<ComponentProps<"dl">, "children"> &
-  Sized &
-  (
-    | { children?: ReactNode; definitions?: never }
-    | {
-        /** Fit each term to its row. Supply nested definitions, a link, or a React value. */
-        definitions: readonly Definition[];
-        children?: never;
-      }
-  );
+export type DefinitionListProps = ComponentProps<"dl"> &
+  Sized & {
+    /** Optional metadata rows. Explicit dt and dd children take precedence. */
+    definitions?: readonly Definition[];
+  };
 
 function renderDefinitions(
   definitions: readonly Definition[],
@@ -464,23 +459,27 @@ function renderDefinitions(
   );
 }
 
-/** Supply alternating dt and dd children for aligned columns or definitions for individually sized, nestable rows. */
+/** Align dt and dd children in two columns. Nest another list inside a dd or pass definitions to fit each term to its row. */
 export function DefinitionList({
   size,
   className,
   definitions,
-  children,
   ...props
 }: DefinitionListProps) {
-  if (definitions)
-    return renderDefinitions(definitions, { ...props, size, className });
+  if (
+    definitions &&
+    props.children == null &&
+    props.dangerouslySetInnerHTML == null
+  ) {
+    return (
+      renderDefinitions(definitions, { ...props, size, className }) ?? <></>
+    );
+  }
   return (
     <dl
       {...props}
       data-iris-size={size}
       className={classes("iris-definitions", className)}
-    >
-      {children}
-    </dl>
+    />
   );
 }

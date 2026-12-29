@@ -80,6 +80,16 @@ export const base = defineGlobalStyles({
     borderWidth: "0 1px 1px 0",
     overflowWrap: "anywhere",
   },
+  // The outer grid draws the top and start edges. Overlap those edges
+  // when a nested list supplies the entire definition.
+  ".iris-definitions > dd:has(> :is(.iris-definitions,.iris-definition-rows):only-child)":
+    {
+      display: "grid",
+      gridTemplateColumns: "minmax(0,1fr)",
+      padding: "0",
+      border: "0",
+      "& > dl": { marginBlockStart: "-1px", marginInlineStart: "-1px" },
+    },
   ".iris-definition-rows": {
     margin: "0",
     padding: "0",
