@@ -69,7 +69,14 @@ export default async function Page({
           <dt>Medium</dt>
           <dd>Ink on paper</dd>
           <dt>Dimensions</dt>
-          <dd>210 × 297 mm</dd>
+          <dd>
+            <DefinitionList
+              definitions={[
+                { term: "mm", definition: "210 × 297" },
+                { term: "cm", definition: "21 × 29.7" },
+              ]}
+            />
+          </dd>
         </DefinitionList>
         <Joined id="works">
           <Cell>Format</Cell>

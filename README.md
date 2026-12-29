@@ -204,6 +204,40 @@ Use `span={2}`, `span="full"` or `rowSpan={2}` on a `Cell` or a nested `Joined`.
 
 Try the [dimensions form](https://auspices-iris.netlify.app/?path=/story/layout-joined--dimensions-form), [photo control panel](https://auspices-iris.netlify.app/?path=/story/layout-joined--control-panel), [responsive edition editor](https://auspices-iris.netlify.app/?path=/story/layout-joined--responsive-edition) and [auto-fitting contact sheet](https://auspices-iris.netlify.app/?path=/story/layout-joined--contact-sheet). Each story's Code panel includes the imports.
 
+### Definition lists
+
+Use alternating `dt` and `dd` children in [DefinitionList](https://auspices-iris.netlify.app/?path=/story/components-layout--definition-list) to align terms in one column. To group related values, put another list inside a `dd`.
+
+```tsx
+<DefinitionList>
+  <dt>Title</dt>
+  <dd>Study</dd>
+  <dt>Year</dt>
+  <dd>2026</dd>
+</DefinitionList>
+```
+
+For [metadata stored as rows](https://auspices-iris.netlify.app/?path=/story/layout--nested-definitions), the optional `definitions` prop fits each term to its content up to 45% of the row width. If a wrapper forwards `definitions` and supplies its own children, the children take precedence.
+
+```tsx
+<DefinitionList
+  size="small"
+  definitions={[
+    { term: "Title", definition: "Study", href: "/works/study" },
+    {
+      term: "Edition",
+      definitions: [
+        { term: "Prints", definition: 12 },
+        { term: "Proofs", definition: 0 },
+      ],
+    },
+    { term: "Actions", definition: <Button>Save</Button> },
+  ]}
+/>
+```
+
+Use `definition` for a value or control and `definitions` for a nested group. Add `href` to turn a value into a full-cell link. For custom navigation, pass your own link as the value. Supply a stable `key` on rows that can move. Null, undefined, boolean and empty string values are omitted, as are groups with no remaining rows. Numeric zero stays visible.
+
 ### Joined dialogs and tables
 
 `DialogContent` joins its children vertically. Give each row an outline with `DialogTitle`, `DialogDescription`, `Cell` or a control. Wrap form contents in `<Joined direction="vertical">` and use `<Joined equal>` for side-by-side actions.

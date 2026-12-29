@@ -27,6 +27,90 @@ test("small inherits archive typography and responsive shared borders", async ({
   await expect(link).toHaveCSS("font-size", "12px");
 });
 
+test("definition lists keep native pairs aligned and nest structured rows", async ({
+  page,
+}) => {
+  await story(page, "components-layout--definition-list");
+  const flat = page.locator("dl.iris-definitions").first();
+  await expect(flat.locator(":scope > dt")).toHaveText([
+    "Title",
+    "Medium",
+    "Year",
+    "Dimensions",
+  ]);
+  const starts = await flat
+    .locator(":scope > dd")
+    .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().left));
+  expect(new Set(starts).size).toBe(1);
+  const nested = flat.locator("dd > dl");
+  await expect(nested.locator("dd")).toHaveText(["21 × 29.7", "8.27 × 11.69"]);
+  for (const width of [960, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const outer = (await flat.boundingBox())!;
+    const term = (await flat
+      .getByText("Dimensions", { exact: true })
+      .boundingBox())!;
+    const inner = (await nested.boundingBox())!;
+    expect(inner.x).toBe(term.x + term.width - 1);
+    expect(inner.y).toBe(term.y - 1);
+    expect(inner.x + inner.width).toBe(outer.x + outer.width);
+    expect(inner.y + inner.height).toBe(outer.y + outer.height);
+  }
+
+  await story(page, "layout--nested-definitions");
+  const list = page.locator('dl[aria-label="Work details"]');
+  await expect(list.locator(":scope > div > dt")).toHaveText([
+    "Title",
+    "Artist",
+    "Dimensions",
+    "Proofs",
+    "Actions",
+  ]);
+  await expect(list.locator("dd > dl dt")).toHaveText(["cm", "in"]);
+  await expect(list.getByText("0", { exact: true })).toBeVisible();
+  const link = list.getByRole("link", { name: "Alex Lee" });
+  await expect(link).toHaveAttribute("href", "#artist");
+  await link.focus();
+  await page.keyboard.press("Tab");
+  await expect(list.getByRole("button", { name: "Save" })).toBeFocused();
+
+  for (const width of [960, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(link).toHaveCSS("font-size", width === 960 ? "14px" : "12px");
+    const rows = await list.locator(":scope > div").evaluateAll((elements) =>
+      elements.map((row) => {
+        const [term, value] = row.children;
+        const rect = value.getBoundingClientRect();
+        const inner = value.firstElementChild?.getBoundingClientRect();
+        return {
+          overlap: term.getBoundingClientRect().right - rect.left,
+          top: rect.top,
+          bottom: rect.bottom,
+          right: rect.right,
+          flush:
+            !inner ||
+            (inner.left === rect.left &&
+              inner.right === rect.right &&
+              inner.top === rect.top &&
+              inner.bottom === rect.bottom),
+        };
+      }),
+    );
+    rows.forEach((row, i) => {
+      expect(row.overlap).toBe(1);
+      expect(row.flush).toBe(true);
+      expect(row.right).toBe(rows[0].right);
+      if (i) expect(row.top).toBe(rows[i - 1].bottom - 1);
+    });
+  }
+  await link.evaluate((a) => {
+    a.textContent = "x".repeat(120);
+  });
+  expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});
+
 test("labeled selects fit narrow rows and submit the selected value", async ({
   page,
 }) => {

@@ -80,6 +80,40 @@ export const base = defineGlobalStyles({
     borderWidth: "0 1px 1px 0",
     overflowWrap: "anywhere",
   },
+  // The outer grid draws the top and start edges. Overlap those edges
+  // when a nested list supplies the entire definition.
+  ".iris-definitions > dd:has(> :is(.iris-definitions,.iris-definition-rows):only-child)":
+    {
+      display: "grid",
+      gridTemplateColumns: "minmax(0,1fr)",
+      padding: "0",
+      border: "0",
+      "& > dl": { marginBlockStart: "-1px", marginInlineStart: "-1px" },
+    },
+  ".iris-definition-rows": {
+    margin: "0",
+    padding: "0",
+    overflowWrap: "anywhere",
+    "& > .iris-joined > dt": { maxWidth: "45%", flexShrink: "0" },
+    "& > .iris-joined > dd": {
+      flex: "1 1 auto",
+      display: "block",
+      alignContent: "center",
+      // A nested list or a single outlined control supplies its own border.
+      "&:has(> :is(.iris-joined,.iris-cell,.iris-definitions):only-child)": {
+        display: "grid",
+        gridTemplateColumns: "minmax(0,1fr)",
+        alignContent: "stretch",
+        alignItems: "stretch",
+        padding: "0",
+        border: "0",
+      },
+      "& > a.iris-button:only-child": {
+        justifyContent: "start",
+        textAlign: "start",
+      },
+    },
+  },
   ".iris-stack, .iris-joined": {
     display: "flex",
     minWidth: "0",

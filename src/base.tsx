@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, Key, ReactNode } from "react";
 import { classes, type Size } from "./internal.js";
 
 type Container = ComponentProps<"div">;
@@ -395,12 +395,86 @@ export function TableLink({ className, ...props }: ComponentProps<"a">) {
   );
 }
 
-/** Render a two-column description list. Supply alternating dt and dd children. */
+export type Definition = {
+  /** Stable identity when rows can be inserted or reordered. */
+  key?: Key;
+  term: ReactNode;
+} & (
+  | { definitions: readonly Definition[]; definition?: never }
+  | ({ definition?: ReactNode; definitions?: never } & Pick<
+      ComponentProps<"a">,
+      "href" | "target" | "rel"
+    >)
+);
+
+export type DefinitionListProps = ComponentProps<"dl"> &
+  Sized & {
+    /** Optional metadata rows. Explicit dt and dd children take precedence. */
+    definitions?: readonly Definition[];
+  };
+
+function renderDefinitions(
+  definitions: readonly Definition[],
+  { size, className, ...props }: ComponentProps<"dl"> & Sized = {},
+) {
+  const rows: ReactNode[] = [];
+  definitions.forEach((row, index) => {
+    let value: ReactNode;
+    if (row.definitions) {
+      value = renderDefinitions(row.definitions);
+      if (!value) return;
+    } else {
+      const { definition, href, target, rel } = row;
+      if (
+        definition == null ||
+        typeof definition === "boolean" ||
+        definition === ""
+      )
+        return;
+      value = href ? (
+        <ButtonLink href={href} target={target} rel={rel}>
+          {definition}
+        </ButtonLink>
+      ) : (
+        definition
+      );
+    }
+    rows.push(
+      <Joined key={row.key ?? index}>
+        <dt className="iris-cell">{row.term}</dt>
+        <dd className="iris-cell">{value}</dd>
+      </Joined>,
+    );
+  });
+  if (!rows.length) return null;
+  return (
+    <dl
+      {...props}
+      data-iris-size={size}
+      className={classes("iris-definition-rows iris-joined", className)}
+      data-direction="vertical"
+    >
+      {rows}
+    </dl>
+  );
+}
+
+/** Align dt and dd children in two columns. Nest another list inside a dd or pass definitions to fit each term to its row. */
 export function DefinitionList({
   size,
   className,
+  definitions,
   ...props
-}: ComponentProps<"dl"> & Sized) {
+}: DefinitionListProps) {
+  if (
+    definitions &&
+    props.children == null &&
+    props.dangerouslySetInnerHTML == null
+  ) {
+    return (
+      renderDefinitions(definitions, { ...props, size, className }) ?? <></>
+    );
+  }
   return (
     <dl
       {...props}

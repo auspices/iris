@@ -5,14 +5,38 @@ export default { title: "Components/Data display", id: "components-layout" };
 
 export function DefinitionList() {
   return (
-    <Iris.DefinitionList>
-      <dt>Title</dt>
-      <dd>Study</dd>
-      <dt>Medium</dt>
-      <dd>Ink on paper</dd>
-      <dt>Year</dt>
-      <dd>2026</dd>
-    </Iris.DefinitionList>
+    <Iris.Stack>
+      <Iris.DefinitionList>
+        <dt>Title</dt>
+        <dd>Study</dd>
+        <dt>Medium</dt>
+        <dd>Ink on paper</dd>
+        <dt>Year</dt>
+        <dd>2026</dd>
+        <dt>Dimensions</dt>
+        <dd>
+          <Iris.DefinitionList>
+            <dt>cm</dt>
+            <dd>21 × 29.7</dd>
+            <dt>in</dt>
+            <dd>8.27 × 11.69</dd>
+          </Iris.DefinitionList>
+        </dd>
+      </Iris.DefinitionList>
+      <Iris.DefinitionList
+        size="small"
+        definitions={[
+          { term: "Title", definition: "Study", href: "#study" },
+          {
+            term: "Edition",
+            definitions: [
+              { term: "Prints", definition: 12 },
+              { term: "Proofs", definition: 0 },
+            ],
+          },
+        ]}
+      />
+    </Iris.Stack>
   );
 }
 
