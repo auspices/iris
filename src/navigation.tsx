@@ -2,7 +2,12 @@
 
 import { Button, ButtonLink, Joined } from "./base.js";
 import { Tabs as T, Accordion as A, Collapsible } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import {
+  forwardRef,
+  type ComponentProps,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import { Icon } from "./content.js";
 import { classes, type Size } from "./internal.js";
 
@@ -53,7 +58,27 @@ export const Disclosure = Collapsible.Root;
 /** Toggle the surrounding Disclosure. Use asChild with a Button to keep one focus target. */
 export const DisclosureTrigger = Collapsible.Trigger;
 /** Show the expandable region of a Disclosure. Add a Cell for an outlined body. */
-export const DisclosureContent = Collapsible.Content;
+export const DisclosureContent = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof Collapsible.Content> & {
+    /** Keep children in the HTML and preserve their state while closed. Requires Iris styles. */
+    keepMounted?: boolean;
+  }
+>(function DisclosureContent(
+  { keepMounted, className, forceMount, ...props },
+  ref,
+) {
+  return (
+    <Collapsible.Content
+      {...props}
+      ref={ref}
+      forceMount={keepMounted || forceMount}
+      className={
+        keepMounted ? classes("iris-disclosure-mounted", className) : className
+      }
+    />
+  );
+});
 
 /** Coordinate expandable sections. Use type="single" with collapsible for zero or one open item, or type="multiple". */
 export const Accordion = A.Root;

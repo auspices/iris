@@ -107,13 +107,8 @@ export function DisclosureContent() {
         <Iris.DisclosureTrigger asChild>
           <Iris.Button>Edition info</Iris.Button>
         </Iris.DisclosureTrigger>
-        <Iris.DisclosureContent>
-          <Iris.DefinitionList>
-            <dt>Year</dt>
-            <dd>2026</dd>
-            <dt>Size</dt>
-            <dd>25</dd>
-          </Iris.DefinitionList>
+        <Iris.DisclosureContent keepMounted>
+          <Iris.TextField label="Edition size" defaultValue="25" />
         </Iris.DisclosureContent>
       </Iris.Joined>
     </Iris.Disclosure>

@@ -79,6 +79,22 @@ test("agent docs cover the public API and all pattern stories", async () => {
   }
 });
 
+test("closed disclosures retain server HTML only when requested", async () => {
+  const { Disclosure, DisclosureContent } = await import("@auspices/iris");
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup: render } = await import("react-dom/server");
+  const closed = (props) =>
+    render(h(Disclosure, null, h(DisclosureContent, props, "Notes")));
+  assert.doesNotMatch(closed({}), /Notes/);
+  const forced = closed({ forceMount: true });
+  assert.match(forced, /Notes/);
+  assert.doesNotMatch(forced, /iris-disclosure-mounted/);
+  const kept = closed({ keepMounted: true, className: "custom" });
+  assert.match(kept, /Notes/);
+  assert.match(kept, /iris-disclosure-mounted custom/);
+  assert.match(kept, /data-state="closed"/);
+});
+
 test("DefinitionList preserves explicit children and skips empty data", async () => {
   const { DefinitionList } = await import("@auspices/iris");
   const { createElement: h } = await import("react");

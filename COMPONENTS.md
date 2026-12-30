@@ -23,7 +23,7 @@ Start with [Migrating from Eos](MIGRATION.md) for installation, examples and beh
 | Dropdown | Menu, MenuTrigger, MenuContent, MenuItem | Includes groups, labels, separators, checkbox and radio items. |
 | Ellipsis | Icon | Use `name="more"`. Rotate 90 degrees for vertical dots. |
 | EmptyFrame | Placeholder | Crossed empty frame, sized by the parent or aspect ratio. |
-| Expandable | Disclosure, Accordion | Standalone content or grouped sections. |
+| Expandable | Disclosure, Accordion | Standalone content or grouped sections. Use `<DisclosureContent keepMounted>` to retain hidden children and their state. Hidden form fields still submit. |
 | Field | TextField, TextAreaField, SelectField, Label, Input | Automatic ID and descriptions, or directly compose your own rows. |
 | File | FileTile, FileLink, FileGrid | Choose an action, a link, or a keyboard-selectable collection. Images scale down to fit square previews. |
 | Flyout | Submenu, SubmenuTrigger, SubmenuContent | Compose inside a menu. |
