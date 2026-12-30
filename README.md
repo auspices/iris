@@ -316,7 +316,7 @@ export function Save({ save }: { save: () => Promise<void> }) {
 
 ## Development
 
-Run `npm run verify` for all checks. Merging a new stable package version into `main` automatically publishes it to npm and creates a GitHub release after checks pass. See [Publishing](PUBLISHING.md).
+Run `npm run verify` for the component suite and `node --test tests/release.test.mjs` for release checks. Every PR to `main` needs one [release label](PUBLISHING.md). Choose `semver:patch`, `semver:minor`, `semver:major` or `semver:none`. Actions sets the version and publishes after verification.
 
 - `npm run check` type-checks source, Panda styles, stories and tests.
 - `npm run css` regenerates CSS after style changes. For continuous updates use `npm run css -- --watch` alongside Storybook.

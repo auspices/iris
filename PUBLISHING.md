@@ -1,18 +1,30 @@
 # Publishing @auspices/iris
 
-[Verify and publish Iris](.github/workflows/publish.yml) checks pull requests and publishes new stable versions automatically after they land on `main` in `auspices/iris`. You choose the version in the PR. No manual tag or GitHub release is needed.
+Choose exactly one label on every PR to `main`. Use the largest change in the PR. Leave the version at `0.0.0` in source and both lockfiles.
 
-## Shipping a change
+| Label | When to use it | From 1.2.3 |
+| --- | --- | --- |
+| `semver:patch` | Backward-compatible fix | 1.2.4 |
+| `semver:minor` | Backward-compatible feature or deprecation | 1.3.0 |
+| `semver:major` | Breaking change | 2.0.0 |
+| `semver:none` | Docs, tests or maintenance that need no package release | No release |
 
-1. From the repository root, run `npm version patch --no-git-tag-version` and `npm --prefix examples/next install . --package-lock-only --ignore-scripts`. The dot points to the local Iris package. Commit `package.json` and both lockfiles. Choose a minor or major version when appropriate. Leave the version unchanged to skip a release if it is already on npm.
-2. Merge the PR after checks pass. The workflow verifies the commit on `main`, packs Iris and runs an npm dry run. Each push to `main` enters the same queue, including direct pushes.
-3. For an unpublished stable version above npm's `latest`, the publish job sends the verified tarball to npm using trusted publishing. After npm succeeds, a separate job creates a matching `vX.Y.Z` tag and GitHub release with generated notes at the verified commit.
+The [Release label check](.github/workflows/semver.yml) runs on PR updates and label changes. The `main` ruleset requires this check from GitHub Actions. Missing, conflicting and unknown `semver:` labels fail the check. Other labels are fine.
 
-Pull requests, forks, prereleases and already published versions never publish. An unavailable registry, a conflicting tag or an unpublished version below `latest` fails the run.
+## After merge
+
+[Verify and publish Iris](.github/workflows/publish.yml) processes pushes to `main` in order. Keep the label on the merged PR. The workflow looks up the PR by merge commit and checks its label again. It refuses to publish a direct push without a matching merged PR.
+
+1. For a release, the latest stable tag on the first-parent history must match npm’s `latest`. Actions applies the requested bump in its checkout before building, testing and packing Iris. The repository needs no version commits.
+2. After verification and an npm dry run, trusted publishing sends the verified tarball to npm. The release job tags the merged commit and creates GitHub release notes.
+3. PRs and `semver:none` merges still run verification. They never publish. Rerunning a tagged commit cannot allocate another version.
 
 ## Recovery
 
-Check the [workflow run](https://github.com/auspices/iris/actions/workflows/publish.yml) and `npm view @auspices/iris version`. If a network error interrupted publishing, check the exact version on npm before retrying. Published versions are immutable. If npm succeeded and only GitHub release creation failed, rerun the failed release job so it uses the original commit.
+Check the [workflow run](https://github.com/auspices/iris/actions/workflows/publish.yml), `npm view @auspices/iris version` and the [release tags](https://github.com/auspices/iris/tags). Resolve a failed release before merging another package change.
+
+- If verification failed, fix the cause and retain the highest bump needed for all unreleased changes.
+- If npm already has the intended version, do not publish it again. If only the GitHub release failed, rerun that failed job for the original commit. The workflow stops on conflicting versions or tags.
 
 ## First release
 
@@ -21,6 +33,7 @@ Check the [workflow run](https://github.com/auspices/iris/actions/workflows/publ
 1. Start from a clean checkout of the reviewed commit on GitHub. Check the package name, version, public access and files in the dry run.
 
    ```sh
+   npm version 0.1.0 --no-git-tag-version --ignore-scripts
    npm ci
    npx playwright install chromium
    npm run verify

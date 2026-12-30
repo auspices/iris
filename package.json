@@ -1,6 +1,6 @@
 {
   "name": "@auspices/iris",
-  "version": "0.1.4",
+  "version": "0.0.0",
   "description": "Flat, composable React 19 controls with shared outlines and precompiled CSS.",
   "repository": {
     "type": "git",
