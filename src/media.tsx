@@ -1,5 +1,10 @@
 "use client";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useCallback,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Avatar as A, ToggleGroup as Group } from "radix-ui";
 import { PlainButton, Placeholder } from "./content.js";
 import { Spinner } from "./base.js";
@@ -60,6 +65,7 @@ function ImageSource({
   fallback,
   onLoad,
   onError,
+  ref,
   alt,
   width,
   height,
@@ -67,6 +73,15 @@ function ImageSource({
 }: ImageProps) {
   const [status, setStatus] = useState<"pending" | "loaded" | "error">(
     "pending",
+  );
+  const attach = useCallback(
+    (node: HTMLImageElement | null) => {
+      // A server-rendered image can finish loading before hydration.
+      if (node?.complete && node.naturalWidth > 0) setStatus("loaded");
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
   );
   const ratio = width && height ? Number(width) / Number(height) : undefined;
   if (status === "error")
@@ -89,6 +104,7 @@ function ImageSource({
       )}
       <img
         {...props}
+        ref={attach}
         width={width}
         height={height}
         alt={alt}

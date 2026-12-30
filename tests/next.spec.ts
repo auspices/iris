@@ -63,3 +63,32 @@ test("a client action can use the toaster around server-rendered content", async
   await expect(bookmark).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".iris-toast")).toHaveCount(0);
 });
+
+test("an image loaded before hydration clears its preview and spinner", async ({
+  page,
+}) => {
+  let resume!: () => void;
+  const scripts = new Promise<void>((resolve) => (resume = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  await page.goto("/image", { waitUntil: "commit" });
+  const pending = page.locator(".iris-image :is(.iris-preview, .iris-spinner)");
+  try {
+    await expect(pending).toHaveCount(2);
+    await expect
+      .poll(() =>
+        page
+          .getByAltText("Study")
+          .evaluate(
+            (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+  } finally {
+    resume();
+  }
+  await expect(pending).toHaveCount(0);
+  await expect(page.getByAltText("Study")).toBeVisible();
+});
