@@ -155,5 +155,6 @@ export const controls = defineGlobalStyles({
     "&:focus-visible": focus,
     "&[hidden]": { display: "none" },
   },
+  ".iris-disclosure-mounted[data-state=closed]": { display: "none !important" },
   ".iris-tablist > .iris-button": { flex: "1" },
 });

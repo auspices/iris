@@ -7,6 +7,22 @@ async function story(page: Page, id: string) {
   await expect(page.locator("#storybook-root > *").first()).toBeVisible();
 }
 
+test("keepMounted hides a disclosure without discarding edits", async ({
+  page,
+}) => {
+  await story(page, "components-sections--disclosure-content");
+  const toggle = page.getByRole("button", { name: "Edition info" });
+  const field = page.getByLabel("Edition size");
+  await field.fill("30");
+  await toggle.click();
+  await expect(field).toHaveCount(1);
+  await expect(field).toBeHidden();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await toggle.click();
+  await expect(field).toBeVisible();
+  await expect(field).toHaveValue("30");
+});
+
 test("small inherits archive typography and responsive shared borders", async ({
   page,
 }) => {
