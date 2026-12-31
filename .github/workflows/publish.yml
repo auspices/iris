@@ -20,6 +20,9 @@ env:
 
 jobs:
   verify:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.release.outputs.version }}
@@ -27,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -34,42 +38,27 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             examples/next/package-lock.json
+      - run: node --test tests/release.test.mjs
+      - name: Resolve the merged PR's release label
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'auspices/iris'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs
+      - name: Set the version before building and testing the package
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --ignore-scripts
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
       - run: npm pack
-      - run: npm publish --dry-run --access public ./auspices-iris-*.tgz
-      - name: Check for a new stable Iris version
-        id: release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'auspices/iris'
-        shell: bash
+      - name: Dry-run the release tarball
+        if: steps.release.outputs.version != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(jq -er 'select(.name == "@auspices/iris") | .version' package.json)
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Skipping prerelease $version"
-            exit 0
-          fi
-
-          # A failed registry request must fail the run, never imply a new version.
-          registry=$(npm view @auspices/iris versions dist-tags --json --prefer-online)
-          latest=$(jq -er 'select(.versions | type == "array") | ."dist-tags".latest' <<< "$registry")
-          if jq -e --arg v "$version" '.versions | index($v) != null' <<< "$registry"; then
-            echo "Iris $version is already published"
-            exit 0
-          fi
-          if ! printf '%s\n' "$latest" "$version" | sort -V -u -C; then
-            echo "::error::Refusing to replace npm latest $latest with $version"
-            exit 1
-          fi
-          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version")
-          if ! jq -e --arg tag "refs/tags/v$version" --arg sha "$GITHUB_SHA" \
-            'all(.[]; .ref != $tag or .object.sha == $sha)' <<< "$tags"; then
-            echo "::error::Tag v$version already points to another commit"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          VERSION: ${{ steps.release.outputs.version }}
+        run: npm publish --dry-run --access public "./auspices-iris-$VERSION.tgz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.release.outputs.version != ''
         with:
