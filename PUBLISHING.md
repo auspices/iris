@@ -17,7 +17,7 @@ The [Release label check](.github/workflows/semver.yml) runs on PR updates and l
 
 1. For a release, the latest stable tag on the first-parent history must match npm’s `latest`. Actions applies the requested bump in its checkout before building, testing and packing Iris. The repository needs no version commits.
 2. After verification and an npm dry run, trusted publishing sends the verified tarball to npm. The release job tags the merged commit and creates GitHub release notes.
-3. PRs and `semver:none` merges still run verification. They never publish. Rerunning a tagged commit cannot allocate another version.
+3. PRs and `semver:none` merges run verification and pack Iris. They skip the npm publish dry run because the checkout still uses `0.0.0`. Rerunning a tagged commit cannot allocate another version.
 
 ## Recovery
 
